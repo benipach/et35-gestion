@@ -1,0 +1,21 @@
+{
+  "name": "et35-gestion",
+  "version": "0.1.0",
+  "description": "Sitio web administrable de la E.T. N° 35 D.E. 18",
+  "private": true,
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node --watch api/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}
