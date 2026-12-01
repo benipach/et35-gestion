@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="description" content="Ingreso para lectores y administradores del sitio de la E.T. N° 35.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/roles.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/ingresar.js" defer></script>
+</head>
+<body data-page="ingresar">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Ingresar</nav>
+        <h1>Ingresar</h1>
+        <p>Alumnos y familias ingresan como <b>lectores</b>. La dirección y preceptoría ingresan como <b>administradores</b> para publicar novedades.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <!-- Formulario (se oculta si ya hay sesión) -->
+        <form class="card login" id="form-login" novalidate>
+          <h2>Iniciar sesión</h2>
+          <label class="form-campo">
+            <span>Usuario</span>
+            <input class="input" name="usuario" autocomplete="username" autocapitalize="none" required>
+          </label>
+          <label class="form-campo">
+            <span>Contraseña</span>
+            <input class="input" type="password" name="clave" autocomplete="current-password" required>
+          </label>
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Ingresar</button>
+          <p class="login-demo">
+            <b>Usuarios de prueba</b><br>
+            Lector: <code>alumno</code> / <code>alumno123</code><br>
+            Administrador: <code>admin</code> / <code>admin123</code>
+          </p>
+        </form>
+
+        <!-- Ya hay sesión -->
+        <div class="card login" id="login-ok" hidden>
+          <h2>Ya ingresaste</h2>
+          <p id="login-ok-texto"></p>
+          <div class="btn-row">
+            <a class="btn btn-primary" id="login-ok-ir" href="novedades.html">Ir a Novedades</a>
+            <button class="btn btn-outline" type="button" data-salir-pagina>Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

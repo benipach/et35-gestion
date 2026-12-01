@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ciclo Básico (1° y 2° año) | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="description" content="Ciclo Básico técnico (1° y 2° año) en la E.T. N° 35: formación general, ciencias, taller con tres secciones y plan de estudios completo.">
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <link rel="stylesheet" href="assets/css/plan.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/roles.js" defer></script>
+  <script src="assets/data/planes.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body data-page="oferta">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+
+    <!-- ===================================================================
+         ENCABEZADO + FICHA (los valores marcados con data-ficha se calculan desde planes.js)
+         =================================================================== -->
+    <header class="pl-hero pl-hero--cb">
+      <div class="container pl-hero-grid">
+        <div>
+          <div class="print-only"><img src="assets/img/escudo-256.png" alt=""><strong>E.T. N° 35 D.E. 18 “Ing. Eduardo Latzina”</strong></div>
+          <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / <a href="oferta.html">Oferta educativa</a> / Ciclo Básico</nav>
+          <span class="pl-kicker">Trayecto 00 · Primer ciclo · 1° — 2° año</span>
+          <h1 class="display pl-title" data-reveal>Ciclo<br>Básico</h1>
+          <p class="pl-lead" data-reveal style="--d:.1s">Los dos primeros años son comunes a todos los estudiantes. Combinan la formación general con matemática, ciencias, tecnología de la representación y 12 horas semanales de taller.</p>
+        </div>
+
+        <aside class="pl-panel no-print" data-plan-ficha="ciclo-basico" data-reveal style="--d:.15s" aria-label="Ficha del plan">
+          <dl class="pl-ficha">
+            <div><dt class="mono">Años</dt><dd>1° y 2°, comunes a todos</dd></div>
+            <div><dt class="mono">Carga semanal</dt><dd data-ficha="carga">44 a 46 hs cátedra semanales</dd></div>
+            <div><dt class="mono">Taller</dt><dd>12 hs cátedra semanales en tres secciones</dd></div>
+            <div><dt class="mono">Peso del taller</dt><dd data-ficha="tecnica">Un cuarto de la semana</dd></div>
+          </dl>
+          <span class="pl-mixlabel mono">Composición del plan (1° y 2°)</span>
+          <div class="pl-mix" data-ficha="mix" aria-hidden="true"></div>
+          <ul class="pl-leyenda" data-ficha="leyenda"></ul>
+          <div class="pl-actions">
+            <a class="btn btn-primary btn-sm" href="#plan">Ver plan de estudios</a>
+            <button class="btn btn-outline btn-sm" type="button" data-print>Imprimir / PDF</button>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         QUÉ SE ESTUDIA (según Res. 4145/SSGECP/12)
+         =================================================================== -->
+    <section class="section no-print" aria-labelledby="aprender-titulo">
+      <div class="container pl-intro">
+        <div class="pl-intro-head" data-reveal>
+          <span class="kicker">Primer ciclo</span>
+          <h2 id="aprender-titulo">La base de la formación técnica.</h2>
+          <p class="pl-statement">Dos años para construir las herramientas que después usa cualquier especialidad: lenguaje, matemática, ciencias, dibujo técnico y taller.</p>
+          <p>Al terminar 2° año, cada estudiante continúa en una de las dos especialidades de la escuela. <span class="placeholder">[Completar - criterios para elegir especialidad]</span></p>
+        </div>
+        <ol class="aprender">
+          <li data-reveal><span class="mono">01</span><h3>Formación general</h3><p>Lengua y Literatura, Inglés, Historia, Geografía, Educación Ciudadana, Educación Física, Biología y, en 1° año, Educación Artística.</p></li>
+          <li data-reveal><span class="mono">02</span><h3>Matemática y ciencias</h3><p>Matemática con 6 horas semanales en ambos años, Biología y, en 2° año, Física.</p></li>
+          <li data-reveal><span class="mono">03</span><h3>Tecnología de la Representación</h3><p>Dibujo técnico: perspectivas, vistas, boceto y croquis, diagramas y herramientas informáticas de diseño asistido.</p></li>
+          <li data-reveal><span class="mono">04</span><h3>Taller</h3><p>12 horas semanales organizadas en tres secciones que se cursan a lo largo del año y se califican con una nota única.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         EL TALLER — tres secciones (contenidos de 1° año según Res. 4145/12)
+         =================================================================== -->
+    <section class="section section-alt no-print" aria-labelledby="taller-titulo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="kicker">Taller</span>
+          <h2 id="taller-titulo">Tres secciones, una sola nota.</h2>
+          <p>Cada sección tiene una carga mínima de 96 horas reloj anuales. Las tecnologías de la información y la comunicación atraviesan las tres.</p>
+        </div>
+        <ol class="progreso" style="--n:3">
+          <li data-reveal>
+            <span class="pg-anio">Sección 1</span>
+            <h3>Tecnología de Base</h3>
+            <ul><li>Medición y magnitudes</li><li>Energía: tipos, transformación y fuentes</li><li>Materiales y sus propiedades tecnológicas</li></ul>
+            <p class="pg-extra">Resolución práctica de problemas tecnológicos y construcción de dispositivos.</p>
+          </li>
+          <li data-reveal style="--d:.06s">
+            <span class="pg-anio">Sección 2</span>
+            <h3>Tecnología de Producción</h3>
+            <ul><li>Técnicas de representación</li><li>Técnicas de producción: herramientas, mecanizado, conformado y montaje</li><li>Salud y seguridad</li></ul>
+            <p class="pg-extra">Saberes de los talleres de la escuela técnica tradicional, actualizados.</p>
+          </li>
+          <li data-reveal style="--d:.12s">
+            <span class="pg-anio">Sección 3</span>
+            <h3>Proyecto</h3>
+            <ul><li>Desarrollo de proyectos: análisis, diseño y costos</li><li>Construcción de proyectos</li><li>Memoria técnica del proyecto</li></ul>
+            <p class="pg-extra">Integra lo aprendido en Tecnología de Base y Tecnología de Producción.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PLAN DE ESTUDIOS (datos: assets/data/planes.js)
+         =================================================================== -->
+    <section class="section" id="plan" aria-labelledby="plan-titulo">
+      <div class="container">
+        <div class="plan-head">
+          <div><span class="kicker">Plan de estudios</span><h2 id="plan-titulo">Materias año por año.</h2></div>
+          <ul class="pl-leyenda" aria-label="Campos de formación">
+            <li class="campo-general">General</li>
+            <li class="campo-cientifico-tecnologica">Científico-Tecnológica</li>
+            <li class="campo-taller">Taller</li>
+          </ul>
+        </div>
+        <div data-plan="ciclo-basico"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DESPUÉS DEL CICLO BÁSICO
+         =================================================================== -->
+    <section class="section section-alt no-print" aria-label="Especialidades">
+      <div class="container">
+        <span class="kicker">Desde 3° año</span>
+        <div class="pl-next">
+          <a href="automotores.html">
+            <span class="mono">01 · 3° — 6° año</span>
+            <strong>Técnico en Automotores</strong>
+            <span>Mecánica, electricidad y electrónica del automotor.</span>
+            <span class="rec-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 5.3 11.8 6.7l4.3 4.3H4v2h12.1l-4.3 4.3 1.4 1.4L20 12z"/></svg></span>
+          </a>
+          <a href="computacion.html">
+            <span class="mono">02 · 3° — 6° año</span>
+            <strong>Técnico en Computación</strong>
+            <span>Programación, hardware y redes.</span>
+            <span class="rec-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 5.3 11.8 6.7l4.3 4.3H4v2h12.1l-4.3 4.3 1.4 1.4L20 12z"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

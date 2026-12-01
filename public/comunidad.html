@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunidad Educativa | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="description" content="Centro de Egresados y Centro de Jubilados de la Escuela Técnica N° 35 Ing. Eduardo Latzina.">
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/roles.js" defer></script>
+  <script src="assets/data/egresados.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body data-page="comunidad">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Comunidad Educativa</nav>
+        <h1>Comunidad Educativa</h1>
+        <p>Egresados, jubilados y toda la comunidad que hace a la escuela desde 1951.</p>
+      </div>
+    </header>
+
+    <!-- CENTRO DE EGRESADOS (contenido del sitio actual) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Centro de Egresados</span>
+          <h2>Miles de técnicos formados</h2>
+          <p>La escuela, en sus primeros 50 años, formó a 3646 Técnicos en Automotores y 782 Técnicos en Computación.</p>
+        </div>
+        <div class="stats" style="margin-bottom:40px">
+          <div class="stat"><strong>3646</strong><span>Técnicos en Automotores</span></div>
+          <div class="stat"><strong>782</strong><span>Técnicos en Computación</span></div>
+          <div class="stat"><strong>1957</strong><span>Primera promoción oficial</span></div>
+          <div class="stat"><strong>+300</strong><span>Egresados en la cena del 25° aniversario</span></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <h3>Ceremonias de graduación</h3>
+            <p>A partir de 1957, el acto de despedida de los egresados se convirtió en el evento más importante del establecimiento. Desde 1961, la entrega de diplomas y medallas conmemorativas se hace de forma especial: los diplomas son entregados por las madrinas de promoción (madres, abuelas, esposas) y las medallas por cooperadores y docentes.</p>
+            <h3>25° aniversario</h3>
+            <p>En 1976, para el 25° aniversario de la escuela, se convocó una cena de camaradería que reunió a más de 300 egresados y se aprovechó la ocasión para convocar una asamblea general y renovar la Comisión Directiva.</p>
+          </div>
+          <div class="card">
+            <h3>Distribución laboral de egresados</h3>
+            <div class="barras">
+              <div><div class="barra-label"><span>Servicios</span><span>32%</span></div><div class="barra"><span style="width:32%"></span></div></div>
+              <div><div class="barra-label"><span>Fábricas</span><span>28%</span></div><div class="barra"><span style="width:28%"></span></div></div>
+              <div><div class="barra-label"><span>Metalúrgica</span><span>25%</span></div><div class="barra"><span style="width:25%"></span></div></div>
+              <div><div class="barra-label"><span>Otras</span><span>15%</span></div><div class="barra"><span style="width:15%"></span></div></div>
+            </div>
+            <p class="plan-fuente" style="margin-top:12px">“Otras” incluye docencia, transporte y comercio.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container split" style="align-items:start">
+        <div>
+          <span class="kicker">Hitos</span>
+          <h2>Hitos importantes</h2>
+          <ol class="timeline">
+            <li><span class="anio">1956</span><p>Primera promoción no oficial (Promoción N° 0): 2 egresados.</p></li>
+            <li><span class="anio">1957</span><p>Primera promoción oficial.</p></li>
+            <li><span class="anio">1980</span><p>Una egresada de la Promoción N° 24 se convierte en la primera mujer en recibir el título de Técnica en Automotores en el país.</p></li>
+            <li><span class="anio">1986</span><p>Primera promoción de Técnicos Programadores en Computación.</p></li>
+          </ol>
+          <a class="btn btn-primary" href="https://www.facebook.com/EgresadosET35/" target="_blank" rel="noopener">Visitá el Centro de Egresados</a>
+        </div>
+
+        <!-- BUSCADOR DE EGRESADOS: estructura lista, sin datos (se carga en assets/data/egresados.js) -->
+        <div class="card" id="egresados-buscador">
+          <h3>Buscador de egresados</h3>
+          <p>Buscá por nombre, promoción o especialidad.</p>
+          <div class="field" style="margin-bottom:16px">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <label for="q-egresado" class="visually-hidden">Buscar egresado</label>
+            <input id="q-egresado" class="input input-search" type="search" placeholder="Nombre o promoción…" autocomplete="off">
+          </div>
+          <div id="lista-egresados" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTRO DE JUBILADOS (contenido del sitio actual) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Centro de Jubilados</span>
+          <h2>La historia sigue después de la escuela</h2>
+        </div>
+        <div class="grid grid-2">
+          <article class="card">
+            <h3>Fundación</h3>
+            <p>En 1978, por iniciativa de la dirección de la escuela, se convocó a un grupo de jubilados para crear una asociación y se designó a su primer presidente y su primera secretaria.</p>
+          </article>
+          <article class="card">
+            <h3>Reencuentros</h3>
+            <p>En 1980, los maestros fundadores lograron reunir a 102 de ellos en una jornada de reencuentro de Maestros de Enseñanza Práctica. Se estableció un calendario de actividades que incluía un encuentro o salida mensual.</p>
+            <p>En 1997 asistieron a la estancia “La Mimosa”, realizaron una excursión de más de un día a las Cataratas del Iguazú y pasaron un fin de semana en la estancia “La Herradura”.</p>
+          </article>
+          <article class="card">
+            <h3>Actividades anuales</h3>
+            <p>En el día del jubilado de la E.T. 35, con la asistencia de 51 jubilados, se acordó que los miembros del Centro asistirían, junto con el personal activo, a todas las reuniones de camaradería organizadas por la Mutual de Personal de la Escuela.</p>
+            <p>Más de 50 jubilados asisten anualmente a los almuerzos de aniversario de la escuela, al homenaje del día del maestro y a la despedida del año lectivo en diciembre. En el año 2000, el centro continuó organizando salidas de fin de semana para más de cuarenta personas, incluyendo familiares de los jubilados.</p>
+          </article>
+          <article class="card">
+            <h3>Formalización</h3>
+            <p>Para registrar el Centro en la Secretaría de la Tercera Edad del Gobierno de la Ciudad de Buenos Aires, se modificaron los estatutos y se eligieron nuevas autoridades para el período 2000-2002, en una Asamblea General Extraordinaria realizada el 16 de septiembre, donde se aprobaron los estatutos, se fijó la cuota mensual y se conformó la Comisión Directiva.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

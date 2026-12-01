@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Novedades, documentos y mesas de examen | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="description" content="Avisos de la escuela, documentos públicos y mesas de examen de la E.T. N° 35.">
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/roles.js" defer></script>
+  <script src="assets/data/novedades.js" defer></script>
+  <script src="assets/data/documentos.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body data-page="novedades">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Novedades</nav>
+        <h1>Novedades y avisos</h1>
+        <p>Avisos de la escuela, documentos y mesas de examen. Para el día a día, seguinos en <a href="https://www.instagram.com/et.35.ing.eduardo.latzina/" target="_blank" rel="noopener">Instagram</a>.</p>
+      </div>
+    </header>
+
+    <!-- NOVEDADES (datos: assets/data/novedades.js + lo que publique el administrador) -->
+    <section class="section">
+      <div class="container" id="novedades">
+        <!-- Solo para el administrador (ver assets/js/roles.js) -->
+        <div class="admin-box" data-admin="novedades" data-nuevo="Publicar una novedad" data-titulo-editar="Editar novedad" data-boton="Publicar" hidden>
+          <details>
+            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Publicar una novedad</span></summary>
+            <form novalidate>
+              <div class="form-grid">
+                <label class="form-campo form-ancho">
+                  <span>Título</span>
+                  <input class="input" name="titulo" required maxlength="120" placeholder="Ej.: Suspensión de clases por jornada docente">
+                </label>
+                <label class="form-campo">
+                  <span>Categoría</span>
+                  <select class="select" name="categoria" required>
+                    <option>Institucional</option>
+                    <option>Inscripción</option>
+                    <option>Académico</option>
+                    <option>Eventos</option>
+                    <option>Suyai</option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Fecha</span>
+                  <input class="input" type="date" name="fecha" required data-hoy>
+                </label>
+                <label class="form-campo form-ancho">
+                  <span>Texto</span>
+                  <textarea class="input" name="texto" rows="5" required maxlength="1500" placeholder="Uno o dos párrafos."></textarea>
+                </label>
+                <label class="form-campo form-ancho">
+                  <span>Link “Más información” <em>(opcional)</em></span>
+                  <input class="input" name="link" data-link placeholder="https://… o una página del sitio, ej.: oferta.html">
+                </label>
+              </div>
+              <p class="form-error" role="alert" hidden></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit" data-af-enviar>Publicar</button>
+                <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
+                <button class="btn-texto" type="button" data-af-restablecer>Volver a las novedades originales</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <div class="toolbar">
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <label for="q-novedad" class="visually-hidden">Buscar en novedades</label>
+            <input id="q-novedad" class="input input-search" type="search" placeholder="Buscar en novedades…" autocomplete="off">
+          </div>
+          <label for="f-categoria" class="visually-hidden">Categoría</label>
+          <select id="f-categoria" class="select"><option value="">Todas las categorías</option></select>
+        </div>
+        <div class="grid grid-3" id="lista-novedades" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MESAS DE EXAMEN (datos: assets/data/documentos.js → ET35_MESAS) -->
+    <section class="section section-alt" id="mesas">
+      <div class="container" id="mesas-buscador">
+        <div class="section-head">
+          <span class="kicker">Mesas de examen</span>
+          <h2>Buscador de mesas</h2>
+          <p>Buscá por materia, curso o especialidad.</p>
+        </div>
+
+        <!-- Solo para el administrador -->
+        <div class="admin-box" data-admin="mesas" data-nuevo="Agregar una mesa de examen" data-titulo-editar="Editar mesa de examen" data-boton="Agregar mesa" hidden>
+          <details>
+            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Agregar una mesa de examen</span></summary>
+            <form novalidate>
+              <div class="form-grid form-grid-3">
+                <label class="form-campo form-ancho">
+                  <span>Materia</span>
+                  <input class="input" name="materia" required maxlength="100" placeholder="Ej.: Matemática">
+                </label>
+                <label class="form-campo">
+                  <span>Curso</span>
+                  <select class="select" name="curso" required>
+                    <option>1°</option><option>2°</option><option>3°</option>
+                    <option>4°</option><option>5°</option><option>6°</option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Especialidad</span>
+                  <select class="select" name="especialidad" required>
+                    <option>Ciclo Básico</option>
+                    <option>Automotores</option>
+                    <option>Computación</option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Turno</span>
+                  <select class="select" name="turno" required>
+                    <option>Diciembre</option>
+                    <option>Febrero</option>
+                    <option>Julio</option>
+                    <option>Otro</option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Fecha</span>
+                  <input class="input" type="date" name="fecha" required data-hoy>
+                </label>
+                <label class="form-campo">
+                  <span>Hora</span>
+                  <input class="input" type="time" name="hora" required value="08:00">
+                </label>
+                <label class="form-campo">
+                  <span>Aula</span>
+                  <input class="input" name="aula" required maxlength="30" placeholder="Ej.: 12 o Taller 2">
+                </label>
+              </div>
+              <p class="form-error" role="alert" hidden></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit" data-af-enviar>Agregar mesa</button>
+                <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
+                <button class="btn-texto" type="button" data-af-restablecer>Volver a las mesas originales</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <div class="field" style="margin-bottom:20px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <label for="q-mesa" class="visually-hidden">Buscar mesa de examen</label>
+          <input id="q-mesa" class="input input-search" type="search" placeholder="Ej.: matemática, 4°, computación…" autocomplete="off">
+        </div>
+        <div id="lista-mesas" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTOS (datos: assets/data/documentos.js → ET35_DOCUMENTOS) -->
+    <section class="section" id="documentos">
+      <div class="container" id="documentos-buscador">
+        <div class="section-head">
+          <span class="kicker">Documentos</span>
+          <h2>Documentos públicos</h2>
+          <p>Planes de estudio oficiales y otros documentos de la escuela.</p>
+        </div>
+
+        <!-- Solo para el administrador -->
+        <div class="admin-box" data-admin="documentos" data-nuevo="Agregar un documento" data-titulo-editar="Editar documento" data-boton="Agregar documento" hidden>
+          <details>
+            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Agregar un documento</span></summary>
+            <form novalidate>
+              <div class="form-grid">
+                <label class="form-campo form-ancho">
+                  <span>Título</span>
+                  <input class="input" name="titulo" required maxlength="150" placeholder="Ej.: Calendario escolar 2027">
+                </label>
+                <label class="form-campo">
+                  <span>Tipo</span>
+                  <select class="select" name="tipo" required>
+                    <option>Plan de estudios</option>
+                    <option>Calendario</option>
+                    <option>Formulario</option>
+                    <option>Reglamento</option>
+                    <option>Otro</option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Fecha</span>
+                  <input class="input" type="date" name="fecha" required data-hoy>
+                </label>
+                <label class="form-campo form-ancho">
+                  <span>Link al documento</span>
+                  <input class="input" name="url" required data-link placeholder="https://… o un PDF del sitio, ej.: assets/docs/calendario.pdf">
+                </label>
+                <label class="form-campo form-ancho">
+                  <span>Descripción</span>
+                  <textarea class="input" name="descripcion" rows="3" required maxlength="400" placeholder="Ej.: Res. 123/MEDGC/26 — qué contiene el documento."></textarea>
+                </label>
+              </div>
+              <p class="form-error" role="alert" hidden></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit" data-af-enviar>Agregar documento</button>
+                <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
+                <button class="btn-texto" type="button" data-af-restablecer>Volver a los documentos originales</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <div class="toolbar">
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <label for="q-doc" class="visually-hidden">Buscar documento</label>
+            <input id="q-doc" class="input input-search" type="search" placeholder="Buscar documento…" autocomplete="off">
+          </div>
+          <label for="f-tipo" class="visually-hidden">Tipo de documento</label>
+          <select id="f-tipo" class="select"><option value="">Todos los tipos</option></select>
+        </div>
+        <ul class="lista-docs" id="lista-documentos" aria-live="polite"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

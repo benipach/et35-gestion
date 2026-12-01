@@ -1,0 +1,185 @@
+/* =========================================================================
+   PLANES DE ESTUDIO — plantilla compartida por ciclo-basico.html,
+   automotores.html y computacion.html
+   Secciones: encabezado (+ficha) · aprender · salida laboral ·
+              progreso de taller · plan por año · otros trayectos · impresión
+   Variantes de encabezado: .pl-hero--cb (papel) · --auto (rojo) · --comp (negro)
+   ========================================================================= */
+
+/* ENCABEZADO -------------------------------------------------------------- */
+.pl-hero { position: relative; padding: 40px 0 64px; overflow: hidden; }
+@media (min-width: 1000px) { .pl-hero { padding: 64px 0 88px; } }
+.pl-hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 56px 56px;
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(ellipse 75% 90% at 20% 40%, #000 20%, transparent 78%);
+          mask-image: radial-gradient(ellipse 75% 90% at 20% 40%, #000 20%, transparent 78%);
+}
+.pl-hero--cb { --grid: var(--line); --acento: var(--rojo); background: var(--paper); color: var(--texto); border-bottom: 1px solid var(--line); }
+.pl-hero--auto { --grid: rgba(255,255,255,.1); --acento: #fff; background: var(--rojo); color: rgba(255,255,255,.9); }
+.pl-hero--comp { --grid: rgba(255,255,255,.07); --acento: #ff6a5c; background: var(--ink); color: #cfcac0; }
+.pl-hero--auto .breadcrumb, .pl-hero--auto .breadcrumb a, .pl-hero--comp .breadcrumb, .pl-hero--comp .breadcrumb a { color: rgba(255,255,255,.7); }
+.pl-hero-grid { position: relative; display: grid; gap: 40px; }
+@media (min-width: 1000px) { .pl-hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: end; gap: 64px; } }
+.pl-kicker { display: block; font-family: var(--f-mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); margin-bottom: 20px; }
+.pl-title { font-size: clamp(3.2rem, 11vw, 7.8rem); margin: 0 0 24px; color: var(--ink); }
+/* El título se ajusta al ancho de su columna ("AUTOMOTORES" y "COMPUTACIÓN" son largas) */
+.pl-hero-grid > div:first-child { container-type: inline-size; min-width: 0; }
+@supports (font-size: 1cqi) { .pl-title { font-size: min(7.8rem, 16.5cqi); } }
+.pl-hero--auto .pl-title, .pl-hero--comp .pl-title { color: #fff; }
+.pl-lead { font-size: clamp(1.1rem, 1.6vw, 1.25rem); max-width: 46ch; margin: 0; }
+
+/* Panel con la ficha calculada desde planes.js */
+.pl-panel { background: var(--paper); color: var(--texto); border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.45); }
+.pl-hero--cb .pl-panel { background: var(--white); border: 1px solid var(--line); box-shadow: none; }
+@media (min-width: 640px) { .pl-panel { padding: 28px 30px; } }
+.pl-ficha { margin: 0; }
+.pl-ficha div { display: grid; grid-template-columns: 140px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pl-ficha div:first-child { padding-top: 0; }
+.pl-ficha dt { color: var(--muted); font-size: .68rem; padding-top: 4px; }
+.pl-ficha dd { margin: 0; color: var(--ink); font-weight: 600; }
+@media (max-width: 420px) { .pl-ficha div { grid-template-columns: 1fr; gap: 2px; } }
+.pl-mixlabel { display: block; margin: 20px 0 8px; font-size: .68rem; color: var(--muted); }
+.pl-mix, .py-mix { display: flex; gap: 2px; height: 12px; }
+.pl-mix span, .py-mix span { background: var(--c); min-width: 3px; }
+.pl-mix span:first-child, .py-mix span:first-child { border-radius: 3px 0 0 3px; }
+.pl-mix span:last-child, .py-mix span:last-child { border-radius: 0 3px 3px 0; }
+.pl-leyenda { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pl-leyenda li { display: inline-flex; align-items: center; gap: 7px; background: none; color: var(--texto); font-size: .85rem; }
+.pl-leyenda li::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.pl-leyenda b { font-family: var(--f-mono); font-weight: 500; font-size: .78rem; color: var(--muted); }
+.pl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+/* APRENDER ---------------------------------------------------------------- */
+.pl-intro { display: grid; gap: 40px; }
+@media (min-width: 960px) {
+  .pl-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 80px; align-items: start; }
+  .pl-intro-head { position: sticky; top: calc(var(--header-h) + 32px); }
+}
+.pl-intro-head p { color: var(--muted); font-size: 1.12rem; max-width: 48ch; }
+.pl-intro-head .pl-statement { font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.4; color: var(--ink); }
+.aprender { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.aprender li { display: grid; grid-template-columns: 52px 1fr; gap: 4px 12px; padding: 26px 0; border-bottom: 1px solid var(--line-strong); }
+.aprender .mono { color: var(--rojo); font-size: .78rem; padding-top: 6px; }
+.aprender h3 { margin: 0 0 6px; font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+.aprender p { grid-column: 2; margin: 0; color: var(--muted); }
+
+/* SALIDA LABORAL ---------------------------------------------------------- */
+.salida-head { display: grid; gap: 16px; margin-bottom: 40px; }
+.salida-head h2 { margin: 0; }
+@media (min-width: 900px) { .salida-head { grid-template-columns: 1fr 1fr; align-items: end; } }
+.salida-head p { margin: 0; color: #a9a59c; max-width: 46ch; }
+.salida { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 24px; counter-reset: s; }
+@media (min-width: 700px) { .salida { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .salida { grid-template-columns: repeat(4, 1fr); } }
+.salida li { counter-increment: s; padding: 22px 0 28px; border-top: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 1.15rem; line-height: 1.4; font-weight: 500; }
+.salida li::before { content: '0' counter(s); display: block; margin-bottom: 14px; font-family: var(--f-mono); font-size: .74rem; color: #ff6a5c; }
+
+/* PROGRESO (talleres / recorrido técnico año por año) --------------------- */
+.progreso { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; position: relative; }
+@media (min-width: 960px) {
+  .progreso { grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; padding-top: 28px; }
+  .progreso::before { content: ''; position: absolute; top: 5px; left: 0; right: 0; height: 1px; background: var(--line-strong); }
+  .progreso > li::before { content: ''; position: absolute; top: -28px; left: 24px; width: 11px; height: 11px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 0 4px var(--white); }
+}
+.progreso > li { position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; }
+.pg-anio { font-family: var(--f-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--rojo); }
+.progreso h3 { margin: 0; font-size: 1.45rem; font-stretch: 80%; }
+.pg-hs { align-self: flex-start; font-family: var(--f-mono); font-size: .72rem; padding: 4px 8px; border-radius: 3px; background: var(--ink); color: #fff; }
+.progreso ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--texto); font-size: .97rem; }
+.progreso ul li { display: flex; gap: 8px; }
+.progreso ul li::before { content: '—'; color: var(--line-strong); }
+.pg-extra { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: .9rem; color: var(--muted); }
+.pg-extra b { color: #5a3aa0; font-weight: 600; }
+
+/* PLAN POR AÑO ------------------------------------------------------------ */
+.plan-head { display: grid; gap: 20px; margin-bottom: 32px; }
+.plan-head h2 { margin: 0; }
+@media (min-width: 900px) { .plan-head { grid-template-columns: 1fr auto; align-items: end; } }
+.plan-head .pl-leyenda { margin: 0; justify-content: flex-start; }
+@media (min-width: 900px) { .plan-head .pl-leyenda { justify-content: flex-end; max-width: 520px; } }
+
+.py-nav {
+  position: sticky; top: var(--header-h); z-index: 6; display: flex; gap: 4px; padding: 10px 0; margin-bottom: 8px;
+  background: var(--paper); border-bottom: 1px solid var(--line-strong); overflow-x: auto; scrollbar-width: none;
+}
+.py-nav::-webkit-scrollbar { display: none; }
+.py-nav a {
+  flex-shrink: 0; padding: 8px 14px; border-radius: var(--radius); text-decoration: none;
+  font-family: var(--f-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  transition: background .2s, color .2s;
+}
+.py-nav a:hover { color: var(--ink); }
+.py-nav a.is-active { background: var(--ink); color: #fff; }
+
+.py { display: grid; gap: 20px; padding: 40px 0; border-bottom: 1px solid var(--line-strong); scroll-margin-top: calc(var(--header-h) + 64px); }
+@media (min-width: 960px) {
+  .py { grid-template-columns: 250px minmax(0, 1fr); gap: 56px; padding: 56px 0; }
+  .py-side { position: sticky; top: calc(var(--header-h) + 84px); align-self: start; }
+}
+.py-num { display: block; font-weight: 800; font-stretch: 62%; line-height: .8; color: var(--ink); font-size: clamp(5rem, 12vw, 9rem); letter-spacing: -.02em; }
+.py-label { display: block; margin: 14px 0 18px; color: var(--rojo); font-size: .74rem; }
+.py-stats { margin: 0 0 16px; border-top: 1px solid var(--line-strong); }
+.py-stats div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.py-stats dt { color: var(--muted); font-size: .68rem; padding-top: 3px; }
+.py-stats dd { margin: 0; color: var(--ink); font-weight: 600; }
+@media (max-width: 959px) {
+  .py-side { display: grid; grid-template-columns: auto 1fr; gap: 0 24px; align-items: end; }
+  .py-num { grid-row: 1 / 4; }
+  .py-label { margin: 0 0 6px; }
+  .py-stats { margin-bottom: 10px; }
+}
+
+.py-tablewrap { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.py-table { width: 100%; border-collapse: collapse; }
+.py-table thead th { text-align: left; padding: 12px 18px; background: var(--paper); border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-weight: 500; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.py-table tbody th, .py-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.py-table tbody tr:last-child th, .py-table tbody tr:last-child td { border-bottom: 0; }
+.py-table tbody th { text-align: left; font-weight: 600; color: var(--ink); font-size: 1.02rem; }
+.py-table tbody tr { transition: background .15s; }
+.py-table tbody tr:hover { background: #fcfbf8; }
+.py-table .num { text-align: right; white-space: nowrap; }
+.py-hs { display: inline-flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.py-hs b { font-family: var(--f-mono); font-weight: 500; min-width: 2ch; text-align: right; color: var(--ink); }
+.py-hsbar { position: relative; width: 96px; height: 6px; border-radius: 3px; background: var(--paper-2); overflow: hidden; }
+.py-hsbar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); background: var(--c); border-radius: 3px; }
+@media (max-width: 640px) {
+  .py-table thead th:nth-child(2), .py-table td:nth-child(2) { display: none; }
+  .py-table tbody th, .py-table td { padding: 13px 14px; }
+  .py-hsbar { width: 44px; }
+  .py-table tbody th { font-size: .98rem; }
+}
+.plan-fuente { margin: 28px 0 0; font-size: .92rem; color: var(--muted); max-width: 90ch; }
+
+/* OTROS TRAYECTOS --------------------------------------------------------- */
+.pl-next { display: grid; gap: 14px; }
+@media (min-width: 860px) { .pl-next { grid-template-columns: 1fr 1fr; } }
+.pl-next a {
+  position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 220px; padding: 28px; border-radius: var(--radius-lg);
+  text-decoration: none; background: var(--white); border: 1px solid var(--line-strong); color: var(--texto); transition: background .25s, color .25s, border-color .25s;
+}
+.pl-next .mono { font-size: .7rem; color: var(--rojo); }
+.pl-next strong { margin-top: auto; font-weight: 800; font-stretch: 66%; text-transform: uppercase; line-height: .92; font-size: clamp(2.2rem, 4vw, 3.4rem); color: var(--ink); transition: color .25s; }
+.pl-next .rec-go { position: absolute; top: 22px; right: 22px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: transform .35s var(--ease); }
+.pl-next .rec-go svg { width: 18px; height: 18px; }
+.pl-next a:hover { background: var(--ink); border-color: var(--ink); color: #cfcac0; }
+.pl-next a:hover strong { color: #fff; }
+.pl-next a:hover .mono { color: #ff6a5c; }
+.pl-next a:hover .rec-go { transform: rotate(-45deg); color: #fff; }
+
+/* IMPRESIÓN: encabezado simple + plan completo ---------------------------- */
+@media print {
+  .pl-hero { background: none !important; color: #000 !important; padding: 0 0 10px; }
+  .pl-hero::before, .pl-panel, .pl-lead { display: none; }
+  .pl-hero .pl-title { color: #000 !important; font-size: 26pt; margin: 0; }
+  .pl-kicker { color: #000; margin-bottom: 4px; }
+  .pl-hero-grid { display: block; }
+  .py { display: block; padding: 8px 0; border: 0; break-inside: avoid; }
+  .py-side { position: static; display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .py-num { font-size: 20pt; }
+  .py-label { margin: 0; color: #000; }
+  .py-stats, .py-mix, .py-hsbar, .plan-head .pl-leyenda { display: none !important; }
+  .py-tablewrap { border: 1px solid #999; border-radius: 0; }
+  .py-table tbody th, .py-table td, .py-table thead th { padding: 3px 8px; font-size: 9.5pt; }
+  .py-table thead th:nth-child(2), .py-table td:nth-child(2) { display: table-cell !important; }
+}
