@@ -13,9 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/estilos.css">
   <script src="assets/js/config.js" defer></script>
-  <script src="assets/js/roles.js" defer></script>
-  <script src="assets/data/novedades.js" defer></script>
-  <script src="assets/data/documentos.js" defer></script>
+  <script src="assets/js/cliente-api.js" defer></script>
   <script src="assets/js/layout.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </head>
@@ -31,13 +29,12 @@
       </div>
     </header>
 
-    <!-- NOVEDADES (datos: assets/data/novedades.js + lo que publique el administrador) -->
     <section class="section">
       <div class="container" id="novedades">
-        <!-- Solo para el administrador (ver assets/js/roles.js) -->
+        <!-- Solo para el administrador (ver assets/js/cliente-api.js) -->
         <div class="admin-box" data-admin="novedades" data-nuevo="Publicar una novedad" data-titulo-editar="Editar novedad" data-boton="Publicar" hidden>
           <details>
-            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Publicar una novedad</span></summary>
+            <summary><span class="admin-etiqueta">Panel</span> <span data-af-titulo>Publicar una novedad</span></summary>
             <form novalidate>
               <div class="form-grid">
                 <label class="form-campo form-ancho">
@@ -71,7 +68,6 @@
               <div class="btn-row">
                 <button class="btn btn-primary" type="submit" data-af-enviar>Publicar</button>
                 <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
-                <button class="btn-texto" type="button" data-af-restablecer>Volver a las novedades originales</button>
               </div>
             </form>
           </details>
@@ -90,7 +86,6 @@
       </div>
     </section>
 
-    <!-- MESAS DE EXAMEN (datos: assets/data/documentos.js → ET35_MESAS) -->
     <section class="section section-alt" id="mesas">
       <div class="container" id="mesas-buscador">
         <div class="section-head">
@@ -99,10 +94,10 @@
           <p>Buscá por materia, curso o especialidad.</p>
         </div>
 
-        <!-- Solo para el administrador -->
+        <!-- Solo se muestra si el rol puede publicar -->
         <div class="admin-box" data-admin="mesas" data-nuevo="Agregar una mesa de examen" data-titulo-editar="Editar mesa de examen" data-boton="Agregar mesa" hidden>
           <details>
-            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Agregar una mesa de examen</span></summary>
+            <summary><span class="admin-etiqueta">Panel</span> <span data-af-titulo>Agregar una mesa de examen</span></summary>
             <form novalidate>
               <div class="form-grid form-grid-3">
                 <label class="form-campo form-ancho">
@@ -150,7 +145,6 @@
               <div class="btn-row">
                 <button class="btn btn-primary" type="submit" data-af-enviar>Agregar mesa</button>
                 <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
-                <button class="btn-texto" type="button" data-af-restablecer>Volver a las mesas originales</button>
               </div>
             </form>
           </details>
@@ -165,7 +159,6 @@
       </div>
     </section>
 
-    <!-- DOCUMENTOS (datos: assets/data/documentos.js → ET35_DOCUMENTOS) -->
     <section class="section" id="documentos">
       <div class="container" id="documentos-buscador">
         <div class="section-head">
@@ -174,10 +167,10 @@
           <p>Planes de estudio oficiales y otros documentos de la escuela.</p>
         </div>
 
-        <!-- Solo para el administrador -->
+        <!-- Solo se muestra si el rol puede publicar -->
         <div class="admin-box" data-admin="documentos" data-nuevo="Agregar un documento" data-titulo-editar="Editar documento" data-boton="Agregar documento" hidden>
           <details>
-            <summary><span class="admin-etiqueta">Administrador</span> <span data-af-titulo>Agregar un documento</span></summary>
+            <summary><span class="admin-etiqueta">Panel</span> <span data-af-titulo>Agregar un documento</span></summary>
             <form novalidate>
               <div class="form-grid">
                 <label class="form-campo form-ancho">
@@ -211,7 +204,6 @@
               <div class="btn-row">
                 <button class="btn btn-primary" type="submit" data-af-enviar>Agregar documento</button>
                 <button class="btn btn-outline" type="button" data-af-cancelar hidden>Cancelar edición</button>
-                <button class="btn-texto" type="button" data-af-restablecer>Volver a los documentos originales</button>
               </div>
             </form>
           </details>

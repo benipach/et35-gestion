@@ -246,18 +246,23 @@
 
   /* ---------- Novedades ----------
      #novedades-recientes (inicio, últimas 3) y #novedades (página completa con filtros) */
-  // Las novedades salen de roles.js (incluye lo que publicó el administrador)
-  const leerNovedades = () => window.ET35_NOV ? window.ET35_NOV.todas()
-    : (window.ET35_NOVEDADES || []).slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
-  let NOV = leerNovedades();
-  const esAdmin = !!(window.ET35_AUTH && window.ET35_AUTH.esAdmin());
+  // Los datos vienen del servidor (cliente-api.js). Los permisos de cada
+  // recurso (puedeNov, puedeMesas, puedeDocs) solo controlan qué botones se
+  // ven; el servidor es quien realmente valida.
+  const AUTH = window.ET35_AUTH;
+  const puedeNov = !!(AUTH && AUTH.puede('novedades'));
+  const puedeMesas = !!(AUTH && AUTH.puede('mesas'));
+  const puedeDocs = !!(AUTH && AUTH.puede('documentos'));
+  const MSJ_ERROR = '<p class="empty">No se pudo cargar la información. Revisá tu conexión y recargá la página.</p>';
+  let NOV = [];
+  const leerNovedades = () => window.ET35_NOV.todas();
   const tarjetaNovedad = n => `
     <article class="card novedad">
       <div class="novedad-meta"><span class="tag">${esc(n.categoria)}</span><time datetime="${esc(n.fecha)}">${fechaLarga(n.fecha)}</time></div>
       <h3>${esc(n.titulo)}</h3>
       <p>${esc(n.texto)}</p>
       ${n.link ? `<a class="link-arrow" href="${esc(n.link)}"${/^https?:/.test(n.link) ? ' target="_blank" rel="noopener"' : ''}>Más información</a>` : ''}
-      ${esAdmin ? `<div class="novedad-admin">${accionesAdmin(n.id)}</div>` : ''}
+      ${puedeNov ? `<div class="novedad-admin">${accionesAdmin(n.id, puedeNov)}</div>` : ''}
     </article>`;
 
   // Inicio: últimas 3 novedades en formato lista editorial (<ol id="novedades-recientes">)
@@ -275,8 +280,11 @@
   };
   const recientes = $('#novedades-recientes');
   if (recientes) {
-    recientes.innerHTML = NOV.length ? NOV.slice(0, 3).map(filaNovedad).join('')
-      : '<li class="empty">Todavía no hay novedades publicadas.</li>';
+    leerNovedades().then(lista => {
+      NOV = lista;
+      recientes.innerHTML = NOV.length ? NOV.slice(0, 3).map(filaNovedad).join('')
+        : '<li class="empty">Todavía no hay novedades publicadas.</li>';
+    }).catch(() => { recientes.innerHTML = '<li class="empty">No se pudieron cargar las novedades.</li>'; });
   }
 
   /* ---------- Movimiento (solo si el sistema no pide "reducir movimiento") ---------- */
@@ -321,14 +329,14 @@
      Los campos del formulario se leen por su atributo name, así que el name
      de cada <input>/<select> tiene que ser igual al nombre del dato. */
   const hoyISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const accionesAdmin = id => esAdmin ? `
+  const accionesAdmin = (id, permitido) => permitido ? `
     <span class="acciones-admin">
       <button type="button" class="btn-texto" data-editar="${esc(id)}">Editar</button>
       <button type="button" class="btn-texto btn-texto-peligro" data-eliminar="${esc(id)}">Eliminar</button>
     </span>` : '';
 
-  function panelAdmin({ caja, lista, contenedor, nombre, alCambiar }) {
-    if (!caja || !lista || !esAdmin) return;
+  function panelAdmin({ caja, lista, contenedor, nombre, alCambiar, permitido }) {
+    if (!caja || !lista || !permitido) return;
     caja.hidden = false;
     const detalles = $('details', caja);
     const form = $('form', caja);
@@ -351,7 +359,7 @@
     };
     modoNuevo();
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const datos = {};
       for (const el of campos) {
@@ -366,25 +374,27 @@
         }
         if (v) datos[el.name] = v;
       }
+      enviar.disabled = true;
       try {
-        if (editando) lista.editar(editando, datos);
-        else lista.crear(datos);
-      } catch (err) { return mostrarError(err.message); }
+        if (editando) await lista.editar(editando, datos);
+        else await lista.crear(datos);
+      } catch (err) { enviar.disabled = false; return mostrarError(err.message); }
+      enviar.disabled = false;
       modoNuevo();
       detalles.open = false;
       alCambiar();
     });
     cancelar.addEventListener('click', () => { modoNuevo(); detalles.open = false; });
 
-    contenedor.addEventListener('click', e => {
+    contenedor.addEventListener('click', async e => {
       const bEditar = e.target.closest('[data-editar]');
       const bEliminar = e.target.closest('[data-eliminar]');
       if (bEditar) {
-        const item = lista.todas().find(x => x.id === bEditar.dataset.editar);
+        const item = lista.cache.find(x => String(x.id) === bEditar.dataset.editar);
         if (!item) return;
         editando = item.id;
         campos.forEach(el => {
-          const v = item[el.name] ?? '';
+          const v = el.name === 'hora' ? String(item.hora || '').slice(0, 5) : (item[el.name] ?? '');
           // Si el dato no está entre las opciones del <select>, se agrega para no perderlo
           if (el.tagName === 'SELECT' && v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
           el.value = v;
@@ -398,19 +408,12 @@
         campos[0].focus({ preventScroll: true });
       }
       if (bEliminar) {
-        const item = lista.todas().find(x => x.id === bEliminar.dataset.eliminar);
+        const item = lista.cache.find(x => String(x.id) === bEliminar.dataset.eliminar);
         if (!item || !confirm(`¿Eliminar “${nombre(item)}”? No se puede deshacer.`)) return;
-        try { lista.eliminar(item.id); } catch (err) { return alert(err.message); }
+        try { await lista.eliminar(item.id); } catch (err) { return alert(err.message); }
         if (editando === item.id) modoNuevo();
         alCambiar();
       }
-    });
-
-    $('[data-af-restablecer]', caja).addEventListener('click', () => {
-      if (!confirm('Se borran todos los cambios hechos desde este panel y vuelven los datos originales del archivo. ¿Seguir?')) return;
-      lista.restablecer();
-      modoNuevo();
-      alCambiar();
     });
   }
 
@@ -435,41 +438,44 @@
     };
     input.addEventListener('input', render);
     sel.addEventListener('change', render);
-    categorias();
-    render();
+    out.innerHTML = '<p class="empty">Cargando novedades…</p>';
+    const cargar = () => leerNovedades().then(l => { NOV = l; categorias(); render(); })
+      .catch(() => { out.innerHTML = MSJ_ERROR; });
+    cargar();
 
     panelAdmin({
       caja: $('[data-admin="novedades"]'),
       lista: window.ET35_NOV,
       contenedor: out,
       nombre: n => n.titulo,
-      alCambiar: () => { NOV = leerNovedades(); categorias(); render(); }
+      permitido: puedeNov,
+      alCambiar: cargar
     });
   }
 
   /* ---------- Documentos ---------- */
   const docs = $('#documentos-buscador');
   if (docs) {
-    const leerDocs = () => window.ET35_DOCS ? window.ET35_DOCS.todas() : (window.ET35_DOCUMENTOS || []);
+    let DOCS = [];
     const input = $('#q-doc', docs);
     const sel = $('#f-tipo', docs);
     const out = $('#lista-documentos', docs);
     const tipos = () => {
       const actual = sel.value;
       sel.length = 1; // deja "Todos los tipos"
-      [...new Set(leerDocs().map(d => d.tipo))].sort().forEach(t => sel.add(new Option(t, t)));
+      [...new Set(DOCS.map(d => d.tipo))].sort().forEach(t => sel.add(new Option(t, t)));
       sel.value = [...sel.options].some(o => o.value === actual) ? actual : '';
     };
     const render = () => {
       const q = input.value.trim();
-      const res = leerDocs().filter(d => (!sel.value || d.tipo === sel.value) &&
+      const res = DOCS.filter(d => (!sel.value || d.tipo === sel.value) &&
         (!q || norm(d.titulo + ' ' + d.descripcion).includes(norm(q))));
       out.innerHTML = res.length ? res.map(d => `
         <li class="doc">
           <div>
             <a href="${esc(d.url)}" target="_blank" rel="noopener" class="doc-title">${resaltar(d.titulo, q)}</a>
             <p>${esc(d.descripcion)}</p>
-            ${accionesAdmin(d.id)}
+            ${accionesAdmin(d.id, puedeDocs)}
           </div>
           <span class="tag">${esc(d.tipo)}</span>
         </li>`).join('')
@@ -477,27 +483,28 @@
     };
     input.addEventListener('input', render);
     sel.addEventListener('change', render);
-    tipos();
-    render();
+    out.innerHTML = '<li class="empty">Cargando documentos…</li>';
+    const cargar = () => window.ET35_DOCS.todas().then(l => { DOCS = l; tipos(); render(); })
+      .catch(() => { out.innerHTML = '<li class="empty">No se pudieron cargar los documentos.</li>'; });
+    cargar();
 
     panelAdmin({
       caja: $('[data-admin="documentos"]'),
       lista: window.ET35_DOCS,
       contenedor: out,
       nombre: d => d.titulo,
-      alCambiar: () => { tipos(); render(); }
+      permitido: puedeDocs,
+      alCambiar: cargar
     });
   }
 
   /* ---------- Mesas de examen ---------- */
   const mesas = $('#mesas-buscador');
   if (mesas) {
-    const leerMesas = () => window.ET35_MESAS_LISTA ? window.ET35_MESAS_LISTA.todas()
-      : (window.ET35_MESAS || []).slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+    let M = [];
     const input = $('#q-mesa', mesas);
     const out = $('#lista-mesas', mesas);
     const render = () => {
-      const M = leerMesas();
       input.disabled = !M.length;
       if (!M.length) {
         out.innerHTML = '<p class="empty">Todavía no hay mesas de examen publicadas. Consultá en secretaría o en el Instagram de la escuela.</p>';
@@ -507,21 +514,25 @@
       const res = M.filter(m => !q || norm(`${m.materia} ${m.curso} ${m.especialidad} ${m.turno}`).includes(norm(q)));
       out.innerHTML = res.length ? `
         <div class="table-wrap"><table class="tabla-plan">
-          <thead><tr><th scope="col">Materia</th><th scope="col">Curso</th><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Aula</th>${esAdmin ? '<th scope="col">Acciones</th>' : ''}</tr></thead>
+          <thead><tr><th scope="col">Materia</th><th scope="col">Curso</th><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Aula</th>${puedeMesas ? '<th scope="col">Acciones</th>' : ''}</tr></thead>
           <tbody>${res.map(m => `<tr><td>${resaltar(m.materia, q)}<span class="tag tag-inline">${esc(m.especialidad || '')}</span></td>
-            <td>${esc(m.curso)}</td><td>${fechaLarga(m.fecha)}</td><td>${esc(m.hora)}</td><td>${esc(m.aula)}</td>${esAdmin ? `<td>${accionesAdmin(m.id)}</td>` : ''}</tr>`).join('')}
+            <td>${esc(m.curso)}</td><td>${fechaLarga(m.fecha)}</td><td>${esc(String(m.hora).slice(0, 5))}</td><td>${esc(m.aula)}</td>${puedeMesas ? `<td>${accionesAdmin(m.id, puedeMesas)}</td>` : ''}</tr>`).join('')}
           </tbody></table></div>`
         : '<p class="empty">No hay mesas que coincidan con la búsqueda.</p>';
     };
     input.addEventListener('input', render);
-    render();
+    out.innerHTML = '<p class="empty">Cargando mesas de examen…</p>';
+    const cargar = () => window.ET35_MESAS_LISTA.todas().then(l => { M = l; render(); })
+      .catch(() => { input.disabled = true; out.innerHTML = MSJ_ERROR; });
+    cargar();
 
     panelAdmin({
       caja: $('[data-admin="mesas"]'),
       lista: window.ET35_MESAS_LISTA,
       contenedor: out,
       nombre: m => `${m.materia} ${m.curso} (${fechaLarga(m.fecha)})`,
-      alCambiar: render
+      permitido: puedeMesas,
+      alCambiar: cargar
     });
   }
 

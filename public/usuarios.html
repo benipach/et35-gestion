@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Usuarios | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/cliente-api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/usuarios.js" defer></script>
+</head>
+<body data-page="usuarios">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Usuarios</nav>
+        <h1>Usuarios</h1>
+        <p>Creá cuentas, cambiá el rol o la clave, y desactivá a quien ya no deba ingresar. Los usuarios no se borran: se desactivan.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <!-- Sin permiso (se completa por JS) -->
+        <div class="card login" id="usr-sin-permiso" hidden>
+          <h2>Solo para Dirección</h2>
+          <p>Para gestionar usuarios tenés que ingresar con una cuenta de Dirección.</p>
+          <a class="btn btn-primary" href="ingresar.html">Ingresar</a>
+        </div>
+
+        <div id="usr-panel" hidden>
+          <div class="admin-box">
+            <details id="usr-detalles">
+              <summary><span class="admin-etiqueta">Panel</span> <span id="usr-titulo">Crear un usuario</span></summary>
+              <form id="usr-form" novalidate autocomplete="off">
+                <div class="form-grid form-grid-3">
+                  <label class="form-campo">
+                    <span>Usuario</span>
+                    <input class="input" name="usuario" required maxlength="40" autocapitalize="none" placeholder="Ej.: preceptor.garcia">
+                  </label>
+                  <label class="form-campo">
+                    <span>Nombre que se ve en pantalla</span>
+                    <input class="input" name="nombre" required maxlength="100" placeholder="Ej.: Preceptoría 6° B">
+                  </label>
+                  <label class="form-campo">
+                    <span>Rol</span>
+                    <select class="select" name="rol" required>
+                      <option value="direccion">Dirección (publica todo)</option>
+                      <option value="preceptoria">Preceptoría (solo mesas de examen)</option>
+                      <option value="lector" selected>Lector (solo ve)</option>
+                    </select>
+                  </label>
+                  <label class="form-campo form-ancho">
+                    <span id="usr-clave-etiqueta">Clave (mínimo 8 caracteres)</span>
+                    <input class="input" type="password" name="clave" maxlength="72" autocomplete="new-password">
+                  </label>
+                </div>
+                <p class="form-error" id="usr-error" role="alert" hidden></p>
+                <div class="btn-row">
+                  <button class="btn btn-primary" type="submit" id="usr-enviar">Crear usuario</button>
+                  <button class="btn btn-outline" type="button" id="usr-cancelar" hidden>Cancelar edición</button>
+                </div>
+              </form>
+            </details>
+          </div>
+
+          <div id="usr-lista" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

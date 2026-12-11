@@ -21,11 +21,14 @@ function validarCampo(nombre, def, bruto) {
       return { error: `"${nombre}" debe ser una hora válida (HH:MM)` };
     }
   } else if (def.tipo === 'url') {
-    // Solo http/https: evita guardar "javascript:..." que luego se pondría en un <a href>.
-    let u;
-    try { u = new URL(v); } catch { return { error: `"${nombre}" debe ser un link válido` }; }
-    if (!['http:', 'https:'].includes(u.protocol)) {
-      return { error: `"${nombre}" debe empezar con http:// o https://` };
+    // Se acepta http(s) o un archivo del propio sitio (ej.: oferta.html).
+    // Cualquier otro esquema ("javascript:", "data:"...) se rechaza porque
+    // el link se pone luego en un <a href>.
+    const sinBlancos = v.replace(/[\s\u0000-\u001f]/g, '');
+    const esquema = /^[a-z][\w+.-]*:/i.test(sinBlancos);
+    const otroEsquema = esquema && !/^https?:\/\/\S+$/i.test(sinBlancos);
+    if (otroEsquema || sinBlancos.startsWith('//') || sinBlancos.startsWith('\\')) {
+      return { error: `"${nombre}" debe empezar con https:// o ser un archivo del sitio (ej.: oferta.html)` };
     }
   }
   if (def.max && v.length > def.max) return { error: `"${nombre}" admite hasta ${def.max} caracteres` };

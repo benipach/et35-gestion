@@ -36,6 +36,7 @@
   const cuenta = !AUTH ? '' : sesion
     ? `<div class="cuenta">
          <span class="cuenta-info" title="${escH(sesion.nombre)} · ${AUTH.ROLES[sesion.rol]}">${USER_ICON}<span><b>${escH(sesion.nombre)}</b><span class="cuenta-rol rol-${sesion.rol}">${AUTH.ROLES[sesion.rol]}</span></span></span>
+         ${AUTH.puede('usuarios') ? '<a class="cuenta-salir" href="usuarios.html">Usuarios</a>' : ''}
          <button type="button" class="cuenta-salir" data-salir>Salir</button>
        </div>`
     : `<a class="cuenta-ingresar" href="ingresar.html" aria-label="Ingresar"${page === 'ingresar' ? ' aria-current="page"' : ''}>${USER_ICON}<span>Ingresar</span></a>`;
@@ -71,7 +72,11 @@
 
     // Cerrar sesión y recargar para que cada página muestre la vista del lector anónimo
     const salir = document.querySelector('[data-salir]');
-    if (salir) salir.addEventListener('click', () => { AUTH.salir(); location.reload(); });
+    if (salir) salir.addEventListener('click', async () => {
+      await AUTH.salir();
+      // En la página de usuarios no hay nada para ver sin sesión
+      if (page === 'usuarios') location.href = 'index.html'; else location.reload();
+    });
 
     // Borde inferior del header recién cuando la página se scrollea
     const siteHeader = document.querySelector('.site-header');
