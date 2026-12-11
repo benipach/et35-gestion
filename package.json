@@ -6,7 +6,8 @@
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
-    "dev": "node --watch api/index.js"
+    "dev": "node --watch api/index.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js"
   },
   "engines": {
     "node": ">=18"

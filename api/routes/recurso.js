@@ -50,7 +50,8 @@ function validarCuerpo(campos, cuerpo) {
 
 function idValido(req, res) {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) {
+  // Máximo de un INTEGER de Postgres; más que eso la base daría error 500
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
     res.status(400).json({ error: 'Id inválido' });
     return null;
   }
