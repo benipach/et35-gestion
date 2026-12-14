@@ -14,7 +14,7 @@ app.use('/api/usuarios', require('./routes/usuarios'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 
-// En local, Express también sirve el sitio. En Vercel lo sirve la propia plataforma.
+// Express sirve el sitio (public/) y la API desde el mismo servidor.
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // JSON mal formado, etc.

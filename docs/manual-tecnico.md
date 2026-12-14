@@ -20,7 +20,7 @@ Navegador  ──►  /api/...  ──►  Servidor Express  ──►  PostgreS
 (public/)       (JSON)         (api/)
 ```
 
-La publicación se hace en Vercel (plan Hobby): sirve `public/` como sitio estático y ejecuta `api/` como función.
+La publicación se hace en Render (plan Free) como un único servicio web: Express sirve `public/` y la API.
 
 ## 2. Estructura de carpetas
 
@@ -33,7 +33,7 @@ et35-gestion/
 │  ├─ assets/js/usuarios.js      Panel de gestión de usuarios
 │  └─ usuarios.html              Panel de usuarios (solo Dirección)
 ├─ api/
-│  ├─ index.js             Arranque del servidor (y entrada en Vercel)
+│  ├─ index.js             Arranque del servidor
 │  ├─ app.js               Configura Express y monta las rutas
 │  ├─ db/pool.js           Conexión a PostgreSQL
 │  ├─ middleware/auth.js   Token (JWT), sesión y control de roles
@@ -48,7 +48,6 @@ et35-gestion/
 │  └─ seed-contenido.js    Carga las novedades y documentos iniciales
 ├─ tests/api.test.js       Pruebas automáticas
 ├─ docs/                   Documentación y carpeta de campo
-├─ vercel.json             Redirige /api/* a la función del servidor
 ├─ .env.example            Modelo de variables de entorno (sin datos reales)
 └─ package.json
 ```
@@ -77,7 +76,7 @@ npm install
 
 ## 5. Variables de entorno
 
-Se guardan en `.env` (que **no** se sube a GitHub). En Vercel se cargan en *Settings → Environment Variables*.
+Se guardan en `.env` (que **no** se sube a GitHub). En Render se cargan en *Environment*.
 
 | Variable | Qué es |
 |---|---|
@@ -175,17 +174,21 @@ npm test
 
 Son 69 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos o vencidos, la matriz completa de permisos, validación de datos, CRUD y gestión de usuarios. Usan la base definida en `.env`: crean usuarios con prefijo `zz_test_` y contenido titulado `ZZ_TEST`, y lo borran al terminar.
 
-## 11. Publicación (Vercel + Neon)
+## 11. Publicación (Render + Neon)
 
-*(Esta sección se completa al publicar el sitio.)*
+**Dirección pública:** _URL_ (completar)
 
-Resumen del procedimiento:
+Procedimiento:
 1. Subir el repositorio a GitHub.
-2. En Vercel: *Add New → Project* e importar el repositorio.
-3. Cargar `DATABASE_URL`, `JWT_SECRET` y `JWT_EXPIRES_IN` en *Environment Variables*.
-4. Desplegar. Cada `git push` a `main` publica una versión nueva.
+2. En Render: *New → Web Service*, conectar el repositorio `et35-gestion`.
+3. Configuración: Runtime *Node*, región *Ohio (US East)*, rama `main`, *Build Command* `npm install`, *Start Command* `npm start`, instancia *Free*.
+4. En *Environment* cargar `DATABASE_URL`, `JWT_SECRET` y `JWT_EXPIRES_IN` (`8h`).
+5. Desplegar. Cada `git push` a `main` publica una versión nueva automáticamente.
 
-`vercel.json` redirige `/api/*` a `api/index.js`. Vercel sirve el contenido de `public/` como sitio estático.
+Notas:
+- En el plan gratuito el servicio se duerme tras unos 15 minutos sin visitas; la primera carga después puede tardar cerca de un minuto.
+- Express sirve `public/` y `/api` desde el mismo servidor, por lo que no hace falta configuración extra de rutas.
+- Se evaluó Vercel (plan Hobby), pero la cuenta exigía crear un equipo de pago; por eso se eligió Render.
 
 ## 12. Tareas de mantenimiento
 
@@ -195,7 +198,7 @@ Resumen del procedimiento:
 | Cambiar la clave de alguien | Panel de usuarios → Editar → escribir la clave nueva |
 | Agregar una categoría, un tipo o un turno | Cambiar el `CHECK` en `db/schema.sql` y en la base, la lista de `api/routes/contenido.js` y el `<select>` en `public/novedades.html` |
 | Cambiar textos del colegio (teléfonos, mail, horarios) | `public/assets/js/config.js` |
-| Rotar el `JWT_SECRET` | Cambiarlo en `.env` y en Vercel; cierra todas las sesiones |
+| Rotar el `JWT_SECRET` | Cambiarlo en `.env` y en Render; cierra todas las sesiones |
 | Ver o editar datos directamente | *SQL Editor* o *Tables* en la consola de Neon |
 
 ## 13. Problemas frecuentes
