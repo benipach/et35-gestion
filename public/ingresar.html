@@ -23,19 +23,12 @@
   <div id="site-header"></div>
 
   <main id="contenido">
-    <header class="page-hero">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Ingresar</nav>
-        <h1>Ingresar</h1>
-        <p>Dirección y Preceptoría ingresan con su usuario para publicar novedades, mesas de examen y documentos. Para leer el sitio no hace falta ingresar.</p>
-      </div>
-    </header>
-
-    <section class="section">
+    <section class="section pantalla-login">
       <div class="container">
         <!-- Formulario (se oculta si ya hay sesión) -->
         <form class="card login" id="form-login" novalidate>
           <h2>Iniciar sesión</h2>
+          <p class="login-ayuda">Solo para quienes publican contenido. Para leer el sitio no hace falta ingresar.</p>
           <label class="form-campo">
             <span>Usuario</span>
             <input class="input" name="usuario" autocomplete="username" autocapitalize="none" required>
@@ -46,7 +39,8 @@
           </label>
           <p class="form-error" id="login-error" role="alert" hidden></p>
           <button class="btn btn-primary" type="submit">Ingresar</button>
-                  </form>
+          <a class="login-volver" href="index.html">← Volver al inicio</a>
+        </form>
 
         <!-- Ya hay sesión -->
         <div class="card login" id="login-ok" hidden>

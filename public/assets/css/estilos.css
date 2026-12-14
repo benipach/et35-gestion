@@ -516,3 +516,11 @@ textarea.input { resize: vertical; min-height: 120px; font: inherit; line-height
 .login-demo { margin: 0; padding: 14px; background: var(--paper); border-radius: var(--radius); font-size: .9rem; color: var(--muted); line-height: 1.7; }
 .login-demo code { font-family: var(--f-mono); color: var(--ink); }
 @media print { .admin-box, .novedad-admin, .acciones-admin { display: none !important; } }
+/* Pantalla de inicio de sesión: la tarjeta centrada, sin encabezado ni pie, sin scroll */
+body[data-page="ingresar"] #site-footer { display: none; }
+.pantalla-login { min-height: calc(100vh - 100px); min-height: calc(100svh - 100px); display: flex; align-items: center; padding: 24px 0; }
+.pantalla-login .container { width: 100%; }
+.pantalla-login .login { box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+.login-ayuda { margin: -6px 0 0; color: var(--muted); font-size: .95rem; }
+.login-volver { text-align: center; color: var(--muted); font-size: .95rem; text-decoration: none; }
+.login-volver:hover { color: var(--rojo); text-decoration: underline; }
