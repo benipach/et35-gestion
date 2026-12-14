@@ -176,7 +176,7 @@ Son 69 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos
 
 ## 11. Publicación (Render + Neon)
 
-**Dirección pública:** _URL_ (completar)
+**Dirección pública:** https://et35-gestion.onrender.com
 
 Procedimiento:
 1. Subir el repositorio a GitHub.
