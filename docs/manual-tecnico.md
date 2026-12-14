@@ -44,6 +44,7 @@ et35-gestion/
 │     └─ usuarios.js       Gestión de usuarios
 ├─ db/
 │  ├─ schema.sql           Crea las tablas
+│  ├─ migrar-permisos.js   Agrega la tabla de permisos a una base ya creada
 │  ├─ seed.js              Crea usuarios de prueba
 │  └─ seed-contenido.js    Carga las novedades y documentos iniciales
 ├─ tests/api.test.js       Pruebas automáticas
@@ -93,11 +94,12 @@ Si se cambia el `JWT_SECRET`, todas las sesiones abiertas se invalidan y hay que
 
 ## 6. Base de datos
 
-Cuatro tablas (ver `db/schema.sql`):
+Cinco tablas (ver `db/schema.sql`):
 
 | Tabla | Contenido |
 |---|---|
 | `usuarios` | usuario (único, en minúsculas), nombre, `clave_hash` (bcrypt), rol, activo |
+| `permisos_rol` | rol y permiso: cada fila es un check de la matriz de permisos (ver sección 7) |
 | `novedades` | fecha, categoría, título (120), texto (1500), link opcional |
 | `mesas` | materia, curso, especialidad, turno, fecha, hora, aula |
 | `documentos` | título, tipo, fecha, url, descripción |
@@ -110,15 +112,17 @@ Decisiones de diseño:
 
 ## 7. Roles y permisos
 
-| Acción | Dirección | Preceptoría | Lector / sin sesión |
+| Permiso | Dirección | Preceptoría | Lector / sin sesión |
 |---|---|---|---|
-| Ver novedades, mesas y documentos | sí | sí | sí |
-| Gestionar novedades | sí | no | no |
-| Gestionar mesas de examen | sí | sí | no |
-| Gestionar documentos | sí | no | no |
-| Gestionar usuarios | sí | no | no |
+| Ver novedades, mesas y documentos | ✅ | ✅ | ✅ |
+| Publicar, editar y borrar novedades | ✅ | ⬛ | ⬛ |
+| Publicar, editar y borrar mesas de examen | ✅ | ✅ | ⬛ |
+| Publicar, editar y borrar documentos | ✅ | ⬛ | ⬛ |
+| Crear, editar y desactivar usuarios | ✅ | ⬛ | ⬛ |
 
-Los permisos se validan **en el servidor** (`api/middleware/auth.js`). Lo que la página oculta o muestra según el rol es solo comodidad visual: aunque alguien modifique la página, el servidor responde `403`.
+Esta es la matriz **inicial**. Dirección la puede cambiar desde `usuarios.html` (sección *Permisos por rol*): tilda o destilda cada permiso para cada rol y los cambios valen al instante para todos los usuarios de ese rol. Se guarda en la tabla `permisos_rol`. Un único límite: Dirección no puede quitarse a sí misma el permiso de gestionar usuarios, para no quedar sin acceso al panel.
+
+Los permisos se validan **en el servidor** (`api/middleware/auth.js`, función `requierePermiso`), que los lee de la base en cada pedido. Lo que la página oculta o muestra es solo comodidad visual: aunque alguien modifique la página, el servidor responde `403`.
 
 ## 8. API
 
@@ -129,17 +133,19 @@ Las rutas protegidas piden el encabezado `Authorization: Bearer <token>`.
 |---|---|---|---|
 | POST | `/api/auth/login` | todos | Recibe `usuario` y `clave`; devuelve `token` y datos del usuario |
 | POST | `/api/auth/logout` | con sesión | Cierra la sesión |
-| GET | `/api/auth/yo` | con sesión | Devuelve usuario, nombre y rol |
+| GET | `/api/auth/yo` | con sesión | Devuelve usuario, nombre, rol y permisos |
 | GET | `/api/novedades` | todos | Lista, de la más nueva a la más vieja |
-| POST / PUT `/:id` / DELETE `/:id` | `/api/novedades` | Dirección | Crear / editar / borrar |
+| POST / PUT `/:id` / DELETE `/:id` | `/api/novedades` | permiso `novedades` | Crear / editar / borrar |
 | GET | `/api/mesas` | todos | Lista, por fecha y hora |
-| POST / PUT `/:id` / DELETE `/:id` | `/api/mesas` | Dirección, Preceptoría | Crear / editar / borrar |
+| POST / PUT `/:id` / DELETE `/:id` | `/api/mesas` | permiso `mesas` | Crear / editar / borrar |
 | GET | `/api/documentos` | todos | Lista |
-| POST / PUT `/:id` / DELETE `/:id` | `/api/documentos` | Dirección | Crear / editar / borrar |
+| POST / PUT `/:id` / DELETE `/:id` | `/api/documentos` | permiso `documentos` | Crear / editar / borrar |
 | GET | `/api/usuarios` | Dirección | Lista (nunca incluye la clave) |
 | POST | `/api/usuarios` | Dirección | Crea usuario (`usuario`, `nombre`, `rol`, `clave`) |
 | PUT | `/api/usuarios/:id` | Dirección | Edita nombre y rol; cambia la clave si se envía |
 | PATCH | `/api/usuarios/:id/activo` | Dirección | Activa o desactiva (`{ "activo": true/false }`) |
+| GET | `/api/permisos` | permiso `usuarios` | Matriz de permisos por rol |
+| PUT | `/api/permisos` | permiso `usuarios` | Guarda la matriz (`{ "matriz": { "direccion": [...], "preceptoria": [...], "lector": [...] } }`) |
 
 Códigos de respuesta: `200` y `201` correcto · `400` datos inválidos · `401` sin sesión o sesión vencida · `403` sin permiso · `404` no existe · `409` usuario repetido · `500` error interno.
 
@@ -172,7 +178,7 @@ Limitaciones conocidas (para una próxima etapa):
 npm test
 ```
 
-Son 69 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos o vencidos, la matriz completa de permisos, validación de datos, CRUD y gestión de usuarios. Usan la base definida en `.env`: crean usuarios con prefijo `zz_test_` y contenido titulado `ZZ_TEST`, y lo borran al terminar.
+Son 79 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos o vencidos, la matriz completa de permisos, validación de datos, CRUD y gestión de usuarios. Usan la base definida en `.env`: crean usuarios con prefijo `zz_test_` y contenido titulado `ZZ_TEST`, y lo borran al terminar.
 
 ## 11. Publicación (Render + Neon)
 

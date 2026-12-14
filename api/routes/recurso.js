@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db/pool');
-const { requiereRol } = require('../middleware/auth');
+const { requierePermiso } = require('../middleware/auth');
 
 // Valida un valor según su definición. Devuelve { valor } o { error }.
 function validarCampo(nombre, def, bruto) {
@@ -59,8 +59,8 @@ function idValido(req, res) {
 }
 
 // Crea el CRUD completo de un recurso. La lectura es pública;
-// escribir exige alguno de los roles de `roles`.
-function crearRecurso({ tabla, campos, roles, orden }) {
+// escribir exige el permiso `permiso` (tabla permisos_rol).
+function crearRecurso({ tabla, campos, permiso, orden }) {
   const router = express.Router();
   const nombres = Object.keys(campos);
   const columnas = ['id', ...nombres, 'creado_por', 'creado_en'].join(', ');
@@ -72,7 +72,7 @@ function crearRecurso({ tabla, campos, roles, orden }) {
     } catch (err) { next(err); }
   });
 
-  router.post('/', requiereRol(...roles), async (req, res, next) => {
+  router.post('/', requierePermiso(permiso), async (req, res, next) => {
     try {
       const { valores, error } = validarCuerpo(campos, req.body);
       if (error) return res.status(400).json({ error });
@@ -86,7 +86,7 @@ function crearRecurso({ tabla, campos, roles, orden }) {
     } catch (err) { next(err); }
   });
 
-  router.put('/:id', requiereRol(...roles), async (req, res, next) => {
+  router.put('/:id', requierePermiso(permiso), async (req, res, next) => {
     try {
       const id = idValido(req, res); if (!id) return;
       const { valores, error } = validarCuerpo(campos, req.body);
@@ -101,7 +101,7 @@ function crearRecurso({ tabla, campos, roles, orden }) {
     } catch (err) { next(err); }
   });
 
-  router.delete('/:id', requiereRol(...roles), async (req, res, next) => {
+  router.delete('/:id', requierePermiso(permiso), async (req, res, next) => {
     try {
       const id = idValido(req, res); if (!id) return;
       const { rowCount } = await pool.query(`DELETE FROM ${tabla} WHERE id = $1`, [id]);

@@ -2,7 +2,8 @@
    CLIENTE DE LA API (reemplaza al viejo roles.js)
    - Habla con el servidor (/api) para iniciar sesión y para leer y
      modificar novedades, mesas de examen, documentos y usuarios.
-   - Roles: direccion (publica todo), preceptoria (solo mesas) y lector.
+   - Cada rol tiene permisos tildados en una matriz (la edita Dirección en
+     usuarios.html). El servidor los manda al iniciar sesión.
    - IMPORTANTE: lo que acá se oculta o se muestra según el rol es solo
      comodidad visual. Quien decide si se puede hacer algo es el servidor
      (api/middleware/auth.js): sin permiso, responde 403 aunque se
@@ -10,14 +11,6 @@
    ========================================================================= */
 (function () {
   const ROLES = { direccion: 'Dirección', preceptoria: 'Preceptoría', lector: 'Lector' };
-
-  // Qué roles pueden modificar cada recurso (mismo criterio que el servidor)
-  const PERMISOS = {
-    novedades: ['direccion'],
-    mesas: ['direccion', 'preceptoria'],
-    documentos: ['direccion'],
-    usuarios: ['direccion']
-  };
 
   const K_SESION = 'et35_sesion';
   // localStorage puede fallar (modo privado, bloqueos): nunca rompemos la página
@@ -71,15 +64,23 @@
       try { await pedir('POST', '/auth/logout'); } catch (e) { /* igual se cierra acá */ }
       borrar();
     },
-    // ¿Este usuario puede modificar este recurso? ('novedades', 'mesas', ...)
-    puede(recurso) {
+    // ¿Este usuario tiene este permiso? ('novedades', 'mesas', 'documentos', 'usuarios')
+    puede(permiso) {
       const u = this.actual();
-      return !!u && (PERMISOS[recurso] || []).includes(u.rol);
+      return !!u && Array.isArray(u.permisos) && u.permisos.includes(permiso);
     },
-    // Confirma con el servidor que la sesión guardada sigue valiendo
+    // Confirma con el servidor que la sesión guardada sigue valiendo y trae
+    // los permisos actuales. Si Dirección los cambió, recarga la página una vez.
     async verificar() {
-      if (!this.actual()) return;
-      try { await pedir('GET', '/auth/yo'); } catch (e) { /* pedir() ya limpia la sesión si venció */ }
+      const s = leer();
+      if (!s || !s.usuario) return;
+      try {
+        const yo = await pedir('GET', '/auth/yo');
+        const antes = JSON.stringify(s.usuario.permisos || []);
+        s.usuario = Object.assign({}, s.usuario, yo);
+        guardar(s);
+        if (JSON.stringify(yo.permisos || []) !== antes) location.reload();
+      } catch (e) { /* pedir() ya limpia la sesión si venció */ }
     }
   };
 
@@ -101,6 +102,11 @@
   window.ET35_USUARIOS = Object.assign(crearLista('usuarios'), {
     activar: (id, activo) => pedir('PATCH', '/usuarios/' + id + '/activo', { activo })
   });
+
+  window.ET35_PERMISOS = {
+    leer: () => pedir('GET', '/permisos'),
+    guardar: matriz => pedir('PUT', '/permisos', { matriz })
+  };
 
   Auth.verificar();
 })();

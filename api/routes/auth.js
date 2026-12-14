@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db/pool');
-const { firmarToken, requiereSesion } = require('../middleware/auth');
+const { firmarToken, requiereSesion, permisosDe } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -24,7 +24,7 @@ router.post('/login', async (req, res, next) => {
 
     res.json({
       token: firmarToken(u),
-      usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol },
+      usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol, permisos: await permisosDe(u.rol) },
     });
   } catch (err) {
     next(err);
@@ -38,8 +38,8 @@ router.post('/logout', requiereSesion, (req, res) => {
 });
 
 router.get('/yo', requiereSesion, (req, res) => {
-  const { id, usuario, nombre, rol } = req.usuario;
-  res.json({ id, usuario, nombre, rol });
+  const { id, usuario, nombre, rol, permisos } = req.usuario;
+  res.json({ id, usuario, nombre, rol, permisos });
 });
 
 module.exports = router;

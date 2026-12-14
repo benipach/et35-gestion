@@ -65,3 +65,15 @@ CREATE TABLE documentos (
   creado_por    INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   creado_en     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- ---------- Permisos por rol ----------
+-- Cada fila es un "check": el rol tiene ese permiso. Dirección edita esta
+-- matriz desde usuarios.html. Si no hay fila, el rol no tiene el permiso.
+CREATE TABLE permisos_rol (
+  rol      VARCHAR(20) NOT NULL CHECK (rol IN ('direccion', 'preceptoria', 'lector')),
+  permiso  VARCHAR(20) NOT NULL CHECK (permiso IN ('novedades', 'mesas', 'documentos', 'usuarios')),
+  PRIMARY KEY (rol, permiso)
+);
+INSERT INTO permisos_rol (rol, permiso) VALUES
+  ('direccion', 'novedades'), ('direccion', 'mesas'), ('direccion', 'documentos'), ('direccion', 'usuarios'),
+  ('preceptoria', 'mesas');

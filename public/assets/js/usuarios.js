@@ -112,6 +112,54 @@
     }
   });
 
+  /* ---------- Matriz de permisos por rol ---------- */
+  const NOMBRE_PERMISO = {
+    novedades: 'Publicar, editar y borrar novedades',
+    mesas: 'Publicar, editar y borrar mesas de examen',
+    documentos: 'Publicar, editar y borrar documentos',
+    usuarios: 'Crear, editar y desactivar usuarios'
+  };
+  const permError = $('perm-error');
+  const permOk = $('perm-ok');
+  let matrizInfo = null;
+
+  function dibujarMatriz() {
+    const { roles, permisos, matriz } = matrizInfo;
+    $('perm-matriz').innerHTML = `
+      <div class="table-wrap"><table class="tabla-plan">
+        <thead><tr><th scope="col">Permiso</th>${roles.map(r => `<th scope="col">${esc(AUTH.ROLES[r] || r)}</th>`).join('')}</tr></thead>
+        <tbody>${permisos.map(p => `
+          <tr>
+            <th scope="row">${esc(NOMBRE_PERMISO[p] || p)}</th>
+            ${roles.map(r => {
+              const fijo = r === 'direccion' && p === 'usuarios';
+              return `<td><input type="checkbox" data-rol="${r}" data-permiso="${p}" ${matriz[r].includes(p) ? 'checked' : ''} ${fijo ? 'disabled' : ''} aria-label="${esc((AUTH.ROLES[r] || r) + ': ' + (NOMBRE_PERMISO[p] || p))}"></td>`;
+            }).join('')}
+          </tr>`).join('')}
+        </tbody></table></div>`;
+  }
+
+  async function cargarMatriz() {
+    try { matrizInfo = await window.ET35_PERMISOS.leer(); dibujarMatriz(); }
+    catch (err) { $('perm-matriz').innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
+  }
+
+  $('perm-guardar').addEventListener('click', async () => {
+    permError.hidden = true; permOk.hidden = true;
+    const matriz = {};
+    for (const r of matrizInfo.roles) matriz[r] = [];
+    document.querySelectorAll('#perm-matriz input[type=checkbox]').forEach(c => {
+      if (c.checked) matriz[c.dataset.rol].push(c.dataset.permiso);
+    });
+    matriz.direccion = matriz.direccion.includes('usuarios') ? matriz.direccion : matriz.direccion.concat('usuarios');
+    try {
+      matrizInfo = await window.ET35_PERMISOS.guardar(matriz);
+      dibujarMatriz();
+      permOk.hidden = false;
+    } catch (err) { permError.textContent = err.message; permError.hidden = false; }
+  });
+
   modoNuevo();
   cargar();
+  cargarMatriz();
 })();

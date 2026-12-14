@@ -56,9 +56,9 @@
                   <label class="form-campo">
                     <span>Rol</span>
                     <select class="select" name="rol" required>
-                      <option value="direccion">Dirección (publica todo)</option>
-                      <option value="preceptoria">Preceptoría (solo mesas de examen)</option>
-                      <option value="lector" selected>Lector (solo ve)</option>
+                      <option value="direccion">Dirección</option>
+                      <option value="preceptoria">Preceptoría</option>
+                      <option value="lector" selected>Lector</option>
                     </select>
                   </label>
                   <label class="form-campo form-ancho">
@@ -76,6 +76,13 @@
           </div>
 
           <div id="usr-lista" aria-live="polite"></div>
+
+          <h2 class="permisos-titulo">Permisos por rol</h2>
+          <p>Tildá qué puede hacer cada rol. Los cambios valen para todos los usuarios de ese rol y se aplican enseguida. Dirección siempre conserva la gestión de usuarios, para que nadie quede sin acceso al panel.</p>
+          <div id="perm-matriz" aria-live="polite"></div>
+          <p class="form-error" id="perm-error" role="alert" hidden></p>
+          <p id="perm-ok" role="status" hidden>Permisos guardados.</p>
+          <div class="btn-row"><button class="btn btn-primary" type="button" id="perm-guardar">Guardar permisos</button></div>
         </div>
       </div>
     </section>

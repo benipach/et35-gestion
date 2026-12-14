@@ -4,7 +4,7 @@ const { crearRecurso } = require('./recurso');
 
 const novedades = crearRecurso({
   tabla: 'novedades',
-  roles: ['direccion'],
+  permiso: 'novedades',
   orden: 'fecha DESC, id DESC',
   campos: {
     fecha: { tipo: 'fecha' },
@@ -17,7 +17,7 @@ const novedades = crearRecurso({
 
 const mesas = crearRecurso({
   tabla: 'mesas',
-  roles: ['direccion', 'preceptoria'],
+  permiso: 'mesas',
   orden: 'fecha, hora, id',
   campos: {
     materia: { max: 100 },
@@ -32,7 +32,7 @@ const mesas = crearRecurso({
 
 const documentos = crearRecurso({
   tabla: 'documentos',
-  roles: ['direccion'],
+  permiso: 'documentos',
   orden: 'fecha DESC, id DESC',
   campos: {
     titulo: { max: 150 },

@@ -1,14 +1,14 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db/pool');
-const { requiereRol } = require('../middleware/auth');
+const { requierePermiso } = require('../middleware/auth');
 const { idValido } = require('./recurso');
 
 const router = express.Router();
 const ROLES = ['direccion', 'preceptoria', 'lector'];
 const PUBLICO = 'id, usuario, nombre, rol, activo, creado_en'; // nunca clave_hash
 
-router.use(requiereRol('direccion'));
+router.use(requierePermiso('usuarios'));
 
 function validarClave(clave) {
   if (typeof clave !== 'string' || clave.length < 8) return 'La clave debe tener al menos 8 caracteres';

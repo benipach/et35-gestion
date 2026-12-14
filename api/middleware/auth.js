@@ -15,6 +15,12 @@ function firmarToken(usuario) {
   );
 }
 
+// Permisos que Dirección le tildó a un rol (tabla permisos_rol)
+async function permisosDe(rol) {
+  const { rows } = await pool.query('SELECT permiso FROM permisos_rol WHERE rol = $1 ORDER BY permiso', [rol]);
+  return rows.map(r => r.permiso);
+}
+
 // Exige un token válido y que el usuario siga existiendo y activo.
 // Se consulta la base en cada pedido: si Dirección desactiva a alguien,
 // pierde el acceso enseguida aunque su token no haya vencido.
@@ -38,19 +44,21 @@ async function requiereSesion(req, res, next) {
     const u = rows[0];
     if (!u || !u.activo) return res.status(401).json({ error: 'Usuario inexistente o desactivado' });
 
-    req.usuario = u; // el rol sale de la base, no del token
+    // El rol y los permisos salen de la base, no del token
+    u.permisos = await permisosDe(u.rol);
+    req.usuario = u;
     next();
   } catch (err) {
     next(err);
   }
 }
 
-// Uso: requiereRol('direccion', 'preceptoria')
-function requiereRol(...roles) {
+// Uso: requierePermiso('mesas'). Lo decide la tabla permisos_rol, no el nombre del rol.
+function requierePermiso(permiso) {
   return [
     requiereSesion,
     (req, res, next) => {
-      if (!roles.includes(req.usuario.rol)) {
+      if (!req.usuario.permisos.includes(permiso)) {
         return res.status(403).json({ error: 'No tenés permiso para hacer esto' });
       }
       next();
@@ -58,4 +66,4 @@ function requiereRol(...roles) {
   ];
 }
 
-module.exports = { firmarToken, requiereSesion, requiereRol };
+module.exports = { firmarToken, requiereSesion, requierePermiso, permisosDe };

@@ -11,6 +11,7 @@ app.use('/api/novedades', novedades);
 app.use('/api/mesas', mesas);
 app.use('/api/documentos', documentos);
 app.use('/api/usuarios', require('./routes/usuarios'));
+app.use('/api/permisos', require('./routes/permisos'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 

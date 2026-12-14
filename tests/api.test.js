@@ -3,7 +3,7 @@
 // Usan la base real definida en .env. Para no tocar datos de verdad:
 //  - crean sus propios usuarios con prefijo "zz_test_" y los borran al final
 //  - todo lo que publican lleva el título "ZZ_TEST" y también se borra
-const { test, before, after, describe } = require('node:test');
+const { test, before, beforeEach, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -491,6 +491,109 @@ describe('Gestión de usuarios', () => {
     const mia = lista.datos.find(x => x.id === n.datos.id);
     assert.ok(mia, 'la novedad sigue publicada');
     assert.equal(mia.creado_por, id);
+  });
+});
+
+/* ====================================================================== */
+describe('Matriz de permisos por rol', () => {
+  const INICIAL = {
+    direccion: ['documentos', 'mesas', 'novedades', 'usuarios'],
+    preceptoria: ['mesas'],
+    lector: [],
+  };
+  const guardar = (matriz, token = tokens.direccion) => api('PUT', '/api/permisos', { token, cuerpo: { matriz } });
+  // Pase lo que pase, la matriz real queda como estaba
+  const restaurar = () => guardar(INICIAL);
+  beforeEach(restaurar); // cada test parte de la matriz original
+  after(restaurar);
+
+  test('el login devuelve los permisos del rol', async () => {
+    const d = await login('zz_test_direccion');
+    assert.deepEqual(d.datos.usuario.permisos, INICIAL.direccion);
+    const p = await login('zz_test_preceptoria');
+    assert.deepEqual(p.datos.usuario.permisos, ['mesas']);
+    const l = await login('zz_test_lector');
+    assert.deepEqual(l.datos.usuario.permisos, []);
+  });
+
+  test('GET /api/permisos: solo con el permiso de usuarios', async () => {
+    assert.equal((await api('GET', '/api/permisos')).status, 401);
+    assert.equal((await api('GET', '/api/permisos', { token: tokens.preceptoria })).status, 403);
+    assert.equal((await api('GET', '/api/permisos', { token: tokens.lector })).status, 403);
+    const r = await api('GET', '/api/permisos', { token: tokens.direccion });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.datos.matriz, INICIAL);
+    assert.deepEqual(r.datos.roles, ['direccion', 'preceptoria', 'lector']);
+  });
+
+  test('PUT /api/permisos: Preceptoría y lector no pueden cambiarlos', async () => {
+    assert.equal((await guardar(INICIAL, tokens.preceptoria)).status, 403);
+    assert.equal((await guardar(INICIAL, tokens.lector)).status, 403);
+    assert.equal((await guardar(INICIAL, null)).status, 401);
+  });
+
+  test('tildar un permiso lo habilita enseguida y destildarlo lo quita', async () => {
+    // Antes: el lector no puede publicar una novedad
+    assert.equal((await api('POST', '/api/novedades', { token: tokens.lector, cuerpo: novedadOk() })).status, 403);
+
+    const r = await guardar({ ...INICIAL, lector: ['novedades'] });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.datos.matriz.lector, ['novedades']);
+
+    const crea = await api('POST', '/api/novedades', { token: tokens.lector, cuerpo: novedadOk() });
+    assert.equal(crea.status, 201);
+    // pero sigue sin poder tocar las mesas ni los usuarios
+    assert.equal((await api('POST', '/api/mesas', { token: tokens.lector, cuerpo: mesaOk() })).status, 403);
+    assert.equal((await api('GET', '/api/usuarios', { token: tokens.lector })).status, 403);
+    await api('DELETE', '/api/novedades/' + crea.datos.id, { token: tokens.direccion });
+
+    await restaurar();
+    assert.equal((await api('POST', '/api/novedades', { token: tokens.lector, cuerpo: novedadOk() })).status, 403);
+  });
+
+  test('quitarle mesas a Preceptoría le corta el acceso', async () => {
+    const ok = await api('POST', '/api/mesas', { token: tokens.preceptoria, cuerpo: mesaOk() });
+    assert.equal(ok.status, 201);
+    await api('DELETE', '/api/mesas/' + ok.datos.id, { token: tokens.direccion });
+
+    assert.equal((await guardar({ ...INICIAL, preceptoria: [] })).status, 200);
+    assert.equal((await api('POST', '/api/mesas', { token: tokens.preceptoria, cuerpo: mesaOk() })).status, 403);
+  });
+
+  test('un rol puede recibir el permiso de usuarios y entonces gestiona cuentas', async () => {
+    assert.equal((await guardar({ ...INICIAL, preceptoria: ['usuarios'] })).status, 200);
+    assert.equal((await api('GET', '/api/usuarios', { token: tokens.preceptoria })).status, 200);
+    assert.equal((await api('GET', '/api/permisos', { token: tokens.preceptoria })).status, 200);
+  });
+
+  test('Dirección no puede quitarse el permiso de usuarios', async () => {
+    const r = await guardar({ ...INICIAL, direccion: ['documentos', 'mesas', 'novedades'] });
+    assert.equal(r.status, 400);
+    // y la matriz quedó intacta
+    const g = await api('GET', '/api/permisos', { token: tokens.direccion });
+    assert.ok(g.datos.matriz.direccion.includes('usuarios'));
+  });
+
+  test('datos inválidos: 400 y no se cambia nada', async () => {
+    assert.equal((await api('PUT', '/api/permisos', { token: tokens.direccion, cuerpo: {} })).status, 400);
+    assert.equal((await api('PUT', '/api/permisos', { token: tokens.direccion, cuerpo: { matriz: [] } })).status, 400);
+    assert.equal((await guardar({ ...INICIAL, lector: ['borrar_todo'] })).status, 400);
+    assert.equal((await guardar({ direccion: INICIAL.direccion, preceptoria: ['mesas'] })).status, 400); // falta "lector"
+    assert.equal((await guardar({ ...INICIAL, lector: 'mesas' })).status, 400);
+    const g = await api('GET', '/api/permisos', { token: tokens.direccion });
+    assert.deepEqual(g.datos.matriz, INICIAL);
+  });
+
+  test('un permiso repetido no rompe nada', async () => {
+    const r = await guardar({ ...INICIAL, lector: ['mesas', 'mesas'] });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.datos.matriz.lector, ['mesas']);
+  });
+
+  test('GET /api/auth/yo refleja los permisos actuales', async () => {
+    await guardar({ ...INICIAL, lector: ['documentos'] });
+    const yo = await api('GET', '/api/auth/yo', { token: tokens.lector });
+    assert.deepEqual(yo.datos.permisos, ['documentos']);
   });
 });
 
