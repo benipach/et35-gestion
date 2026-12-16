@@ -12,6 +12,9 @@ app.use('/api/mesas', mesas);
 app.use('/api/documentos', documentos);
 app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/permisos', require('./routes/permisos'));
+app.use('/api/cursos', require('./routes/cursos'));
+app.use('/api/alumnos', require('./routes/alumnos'));
+app.use('/api/solicitudes', require('./routes/solicitudes'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 

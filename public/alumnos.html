@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Alumnos | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/cliente-api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/alumnos.js" defer></script>
+</head>
+<body data-page="alumnos">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Alumnos</nav>
+        <h1>Alumnos</h1>
+        <p>Listado de alumnos por curso.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="card login" id="al-sin-sesion" hidden>
+          <h2>No ingresaste</h2>
+          <p>Para ver el listado de alumnos tenés que iniciar sesión.</p>
+          <a class="btn btn-primary" href="ingresar.html">Ingresar</a>
+        </div>
+        <div id="al-contenido" hidden>
+          <div class="filtros-alumnos">
+            <select class="input" id="al-turno" aria-label="Turno"></select>
+            <select class="input" id="al-esp" aria-label="Especialidad"></select>
+            <select class="input" id="al-anio" aria-label="Año"></select>
+            <select class="input" id="al-div" aria-label="División"></select>
+          </div>
+          <input class="input" id="al-buscar" type="search" placeholder="Buscar por nombre o apellido" aria-label="Buscar alumno" autocomplete="off">
+          <p class="detalle-usuario" id="al-total"></p>
+          <div id="al-lista"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

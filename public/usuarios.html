@@ -26,7 +26,7 @@
       <div class="container">
         <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Usuarios</nav>
         <h1>Usuarios</h1>
-        <p>Creá cuentas, cambiá el rol o la clave, y desactivá a quien ya no deba ingresar. Los usuarios no se borran: se desactivan.</p>
+        <p>Creá cuentas, cambiá el rol o la clave, desactivá a quien ya no deba ingresar o eliminá su cuenta para siempre.</p>
       </div>
     </header>
 
@@ -34,33 +34,73 @@
       <div class="container">
         <!-- Sin permiso (se completa por JS) -->
         <div class="card login" id="usr-sin-permiso" hidden>
-          <h2>Solo para Dirección</h2>
-          <p>Para gestionar usuarios tenés que ingresar con una cuenta de Dirección.</p>
+          <h2>Solo para Rectoría</h2>
+          <p>Para gestionar usuarios tenés que ingresar con una cuenta de Rectoría.</p>
           <a class="btn btn-primary" href="ingresar.html">Ingresar</a>
         </div>
 
         <div id="usr-panel" hidden>
-          <div class="admin-box">
-            <details id="usr-detalles">
-              <summary><span class="admin-etiqueta">Panel</span> <span id="usr-titulo">Crear un usuario</span></summary>
+          <div class="barra-usuarios">
+            <button class="btn btn-primary" type="button" id="usr-nuevo">Nuevo usuario</button>
+          </div>
+
+          <dialog id="usr-dialogo" class="dialogo-usuario" aria-labelledby="usr-titulo">
+            <div class="dialogo-cab">
+              <h2 id="usr-titulo">Crear un usuario</h2>
+              <button type="button" class="dialogo-cerrar" id="usr-cerrar" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="dialogo-cuerpo">
               <form id="usr-form" novalidate autocomplete="off">
                 <div class="form-grid form-grid-3">
                   <label class="form-campo">
                     <span>Usuario</span>
-                    <input class="input" name="usuario" required maxlength="40" autocapitalize="none" placeholder="Ej.: preceptor.garcia">
+                    <input class="input" name="usuario" required maxlength="40" autocapitalize="none" placeholder="Ej.: secretaria.garcia">
                   </label>
                   <label class="form-campo">
-                    <span>Nombre que se ve en pantalla</span>
-                    <input class="input" name="nombre" required maxlength="100" placeholder="Ej.: Preceptoría 6° B">
+                    <span>Nombre</span>
+                    <input class="input" name="nombre" required maxlength="100" autocomplete="off" placeholder="Ej.: María">
+                  </label>
+                  <label class="form-campo">
+                    <span>Apellido</span>
+                    <input class="input" name="apellido" required maxlength="100" autocomplete="off" placeholder="Ej.: Gómez">
                   </label>
                   <label class="form-campo">
                     <span>Rol</span>
                     <select class="select" name="rol" required>
-                      <option value="direccion">Dirección</option>
-                      <option value="preceptoria">Preceptoría</option>
-                      <option value="lector" selected>Lector</option>
+                      <option value="rectoria">Rectoría</option>
+                      <option value="regencia">Regencia</option>
+                      <option value="secretaria">Secretaría / Preceptoría</option>
+                      <option value="docente" selected>Docencia</option>
+                      <option value="alumno">Alumnos</option>
+                      <option value="familia">Familia</option>
+                      <option value="personalizado">Personalizado</option>
                     </select>
                   </label>
+                  <label class="form-campo" id="usr-rol-nombre-campo" hidden>
+                    <span>Nombre del rol personalizado</span>
+                    <input class="input" name="rol_nombre" maxlength="40" autocomplete="off" placeholder="Ej.: Secretaría">
+                  </label>
+                  <label class="form-campo">
+                    <span>Email</span>
+                    <input class="input" type="email" name="email" required maxlength="120" autocomplete="off" placeholder="Ej.: maria@ejemplo.com">
+                  </label>
+                  <label class="form-campo" id="usr-curso-campo" hidden>
+                    <span>Curso</span>
+                    <select class="select" name="curso_id"><option value="">Elegí un curso…</option></select>
+                  </label>
+                  <fieldset class="form-ancho permisos-check" id="usr-hijos-campo" hidden>
+                    <legend>Alumnos a cargo</legend>
+                    <div id="usr-hijos-lista"></div>
+                    <small>Tildá a los alumnos de esta familia. Va a ver las novedades de sus cursos.</small>
+                  </fieldset>
+                  <fieldset class="form-ancho permisos-check" id="usr-permisos">
+                    <legend>Permisos</legend>
+                    <label><input type="checkbox" name="permiso" value="mesas"> Publicar, editar y borrar mesas de examen</label>
+                    <label><input type="checkbox" name="permiso" value="novedades"> Publicar, editar y borrar novedades</label>
+                    <label><input type="checkbox" name="permiso" value="documentos"> Publicar, editar y borrar documentos</label>
+                    <label><input type="checkbox" name="permiso" value="usuarios"> Crear, editar y desactivar usuarios</label>
+                    <small>Al elegir un rol se tildan solos los permisos que le corresponden. Si cambiás alguno y la combinación no coincide con ningún rol, queda como <b>Personalizado</b> y le podés poner el nombre que quieras.</small>
+                  </fieldset>
                   <label class="form-campo form-ancho">
                     <span id="usr-clave-etiqueta">Clave (mínimo 8 caracteres)</span>
                     <input class="input" type="password" name="clave" maxlength="72" autocomplete="new-password">
@@ -69,20 +109,40 @@
                 <p class="form-error" id="usr-error" role="alert" hidden></p>
                 <div class="btn-row">
                   <button class="btn btn-primary" type="submit" id="usr-enviar">Crear usuario</button>
-                  <button class="btn btn-outline" type="button" id="usr-cancelar" hidden>Cancelar edición</button>
+                  <button class="btn btn-outline" type="button" id="usr-cancelar">Cancelar</button>
                 </div>
               </form>
-            </details>
-          </div>
+              <div class="zona-peligro" id="usr-zona" hidden>
+                <h3>Otras acciones</h3>
+                <p>Desactivar impide ingresar pero conserva la cuenta. Eliminar la borra para siempre.</p>
+                <div class="btn-row">
+                  <button class="btn btn-outline" type="button" id="usr-activar">Desactivar</button>
+                  <button class="btn btn-peligro" type="button" id="usr-eliminar">Eliminar cuenta</button>
+                </div>
+              </div>
+            </div>
+          </dialog>
 
+          <section class="solicitudes-box" id="usr-solicitudes" hidden aria-live="polite">
+            <h2>Solicitudes de familias</h2>
+            <p>Una familia pidió vincularse con un alumno. Aprobala si corresponde: si pasan 48 horas sin aprobarse, se borra sola.</p>
+            <div id="usr-solicitudes-lista"></div>
+          </section>
+
+          <div class="filtros-roles" id="usr-filtros" role="group" aria-label="Filtrar usuarios por rol"></div>
+          <input class="input" id="usr-buscar" type="search" placeholder="Buscar por nombre o apellido" aria-label="Buscar usuario por nombre o apellido" autocomplete="off">
+          <div class="filtros-alumnos" role="group" aria-label="Filtrar alumnos por curso">
+            <select class="input" id="usr-f-turno" aria-label="Turno"></select>
+            <select class="input" id="usr-f-esp" aria-label="Especialidad"></select>
+            <select class="input" id="usr-f-anio" aria-label="Año"></select>
+            <select class="input" id="usr-f-div" aria-label="División"></select>
+          </div>
+          <p class="detalle-usuario" id="usr-total"></p>
           <div id="usr-lista" aria-live="polite"></div>
 
-          <h2 class="permisos-titulo">Permisos por rol</h2>
-          <p>Tildá qué puede hacer cada rol. Los cambios valen para todos los usuarios de ese rol y se aplican enseguida. Dirección siempre conserva la gestión de usuarios, para que nadie quede sin acceso al panel.</p>
+          <h2 class="permisos-titulo">Permisos de cada rol</h2>
+          <p>Referencia de lo que puede hacer cada rol. Son fijos: para dar permisos distintos a una persona, elegí <b>Personalizado</b> al crear o editar su usuario.</p>
           <div id="perm-matriz" aria-live="polite"></div>
-          <p class="form-error" id="perm-error" role="alert" hidden></p>
-          <p id="perm-ok" role="status" hidden>Permisos guardados.</p>
-          <div class="btn-row"><button class="btn btn-primary" type="button" id="perm-guardar">Guardar permisos</button></div>
         </div>
       </div>
     </section>

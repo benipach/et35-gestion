@@ -7,9 +7,8 @@ const bcrypt = require('bcryptjs');
 const pool = require('../api/db/pool');
 
 const usuarios = [
-  { usuario: 'direccion', nombre: 'Dirección (prueba)', rol: 'direccion' },
-  { usuario: 'preceptoria', nombre: 'Preceptoría (prueba)', rol: 'preceptoria' },
-  { usuario: 'lector', nombre: 'Lector (prueba)', rol: 'lector' },
+  { usuario: 'rectoria', nombre: 'Rectoría (prueba)', rol: 'rectoria' },
+  { usuario: 'docente', nombre: 'Docencia (prueba)', rol: 'docente' },
 ];
 
 (async () => {

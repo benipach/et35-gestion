@@ -55,6 +55,19 @@
                   <span>Fecha</span>
                   <input class="input" type="date" name="fecha" required data-hoy>
                 </label>
+                <div class="form-campo form-ancho">
+                  <label class="visually-hidden"><span>Para quién</span><input type="hidden" name="destino" id="nov-destino" value="todos"></label>
+                  <span class="form-etiqueta">Para quién <small class="detalle-usuario">(marcá una o varias opciones; sin marcar = para todos)</small></span>
+                  <div id="nov-d-filtro"></div>
+                  <small class="detalle-usuario" id="nov-d-resumen">Sin filtros: la novedad es para todos.</small>
+                </div>
+                <label class="form-campo form-ancho">
+                  <span>¿Se puede leer sin iniciar sesión?</span>
+                  <select class="select" name="publica">
+                    <option value="false">No, solo con cuenta</option>
+                    <option value="true">Sí (solo si es para todos)</option>
+                  </select>
+                </label>
                 <label class="form-campo form-ancho">
                   <span>Texto</span>
                   <textarea class="input" name="texto" rows="5" required maxlength="1500" placeholder="Uno o dos párrafos."></textarea>
@@ -81,6 +94,8 @@
           </div>
           <label for="f-categoria" class="visually-hidden">Categoría</label>
           <select id="f-categoria" class="select"><option value="">Todas las categorías</option></select>
+          <label for="f-para" class="visually-hidden">Ver para</label>
+          <select id="f-para" class="select" data-para hidden></select>
         </div>
         <div class="grid grid-3" id="lista-novedades" aria-live="polite"></div>
       </div>
@@ -92,6 +107,11 @@
           <span class="kicker">Mesas de examen</span>
           <h2>Buscador de mesas</h2>
           <p>Buscá por materia, curso o especialidad.</p>
+          <div class="toolbar"><label for="f-para-mesas" class="visually-hidden">Ver mesas de</label><select id="f-para-mesas" class="select" data-para hidden></select></div>
+          <details class="filtro-mesas">
+            <summary>Filtrar por turno, especialidad, año o división</summary>
+            <div id="mesa-f-filtro"></div>
+          </details>
         </div>
 
         <!-- Solo se muestra si el rol puede publicar -->

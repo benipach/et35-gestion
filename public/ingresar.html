@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingresar | E.T. N° 35 “Ing. Eduardo Latzina”</title>
-  <meta name="description" content="Ingreso de Dirección, Preceptoría y lectores al sitio de la E.T. N° 35.">
+  <meta name="description" content="Ingreso de personal, docentes, alumnos y familias al sitio de la E.T. N° 35.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#c50000">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
@@ -28,7 +28,7 @@
         <!-- Formulario (se oculta si ya hay sesión) -->
         <form class="card login" id="form-login" novalidate>
           <h2>Iniciar sesión</h2>
-          <p class="login-ayuda">Solo para quienes publican contenido. Para leer el sitio no hace falta ingresar.</p>
+          <p class="login-ayuda">Ingresá con tu usuario y contraseña. Para ver el sitio en general no hace falta tener cuenta.</p>
           <label class="form-campo">
             <span>Usuario</span>
             <input class="input" name="usuario" autocomplete="username" autocapitalize="none" required>
@@ -39,7 +39,41 @@
           </label>
           <p class="form-error" id="login-error" role="alert" hidden></p>
           <button class="btn btn-primary" type="submit">Ingresar</button>
+          <div class="login-alt">
+            <p>¿No tenés usuario todavía?</p>
+            <div class="btn-row">
+              <button class="btn btn-outline" type="button" data-vista="estudiante">Soy estudiante</button>
+              <button class="btn btn-outline" type="button" data-vista="familiar">Soy familiar</button>
+            </div>
+          </div>
           <a class="login-volver" href="index.html">← Volver al inicio</a>
+        </form>
+
+        <!-- Estudiantes: el usuario lo crea la escuela -->
+        <div class="card login" id="vista-estudiante" hidden>
+          <h2>Soy estudiante</h2>
+          <p>Tu usuario no lo creás vos: lo crea la escuela una vez que tu inscripción está completa.</p>
+          <p>Si te inscribiste, la escuela te tiene que entregar tu <b>nombre de usuario y tu contraseña</b>. Con eso ya podés ingresar.</p>
+          <p>Si todavía no los recibiste, mirá en <a href="novedades.html">Novedades</a> el aviso sobre cómo y cuándo se entregan (se ve sin iniciar sesión), o consultá en secretaría.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="novedades.html">Ver Novedades</a>
+            <button class="btn btn-outline" type="button" data-vista="login">← Volver</button>
+          </div>
+        </div>
+
+        <!-- Familias: crean su propia cuenta y piden el vínculo con sus hijos -->
+        <form class="card login" id="vista-familiar" novalidate hidden>
+          <h2>Soy familiar</h2>
+          <p class="login-ayuda">Creá tu cuenta. Después vas a pedir el vínculo con tu hijo o hijos usando el nombre de usuario del alumno, y la escuela lo tiene que aprobar.</p>
+          <label class="form-campo"><span>Nombre</span><input class="input" name="nombre" required maxlength="100" autocomplete="given-name"></label>
+          <label class="form-campo"><span>Apellido</span><input class="input" name="apellido" required maxlength="100" autocomplete="family-name"></label>
+          <label class="form-campo"><span>Email</span><input class="input" type="email" name="email" required maxlength="120" autocomplete="email"></label>
+          <label class="form-campo"><span>Usuario que querés usar</span><input class="input" name="usuario" required maxlength="40" autocapitalize="none" autocomplete="username"></label>
+          <label class="form-campo"><span>Contraseña (mínimo 8 caracteres)</span><input class="input" type="password" name="clave" required maxlength="72" autocomplete="new-password"></label>
+          <p class="login-aviso"><b>Importante:</b> si en 48 horas no tenés al menos un hijo aprobado por la escuela, tu cuenta se elimina automáticamente. Las solicitudes que la escuela no apruebe en 48 horas también se borran.</p>
+          <p class="form-error" id="familiar-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Crear mi cuenta</button>
+          <button class="btn btn-outline" type="button" data-vista="login">← Volver</button>
         </form>
 
         <!-- Ya hay sesión -->
@@ -48,7 +82,7 @@
           <p id="login-ok-texto"></p>
           <div class="btn-row">
             <a class="btn btn-primary" id="login-ok-ir" href="novedades.html">Ir a Novedades</a>
-            <button class="btn btn-outline" type="button" data-salir-pagina>Cerrar sesión</button>
+            <a class="btn btn-outline" href="cuenta.html">Mi cuenta</a>
           </div>
         </div>
       </div>

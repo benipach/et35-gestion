@@ -33,13 +33,25 @@
   const sesion = AUTH ? AUTH.actual() : null;
   const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const USER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z"/></svg>';
+  // La cuenta vive al final del menú desplegable (tarjeta de usuario o botón Ingresar)
+  const nombreCompleto = sesion ? [sesion.nombre, sesion.apellido].filter(Boolean).join(' ') : '';
+  const inicial = sesion ? escH((sesion.nombre || sesion.usuario || '?').trim().charAt(0).toUpperCase()) : '';
   const cuenta = !AUTH ? '' : sesion
-    ? `<div class="cuenta">
-         <span class="cuenta-info" title="${escH(sesion.nombre)} · ${AUTH.ROLES[sesion.rol]}">${USER_ICON}<span><b>${escH(sesion.nombre)}</b><span class="cuenta-rol rol-${sesion.rol}">${AUTH.ROLES[sesion.rol]}</span></span></span>
-         ${AUTH.puede('usuarios') ? '<a class="cuenta-salir" href="usuarios.html">Usuarios</a>' : ''}
-         <button type="button" class="cuenta-salir" data-salir>Salir</button>
+    ? `<div class="cuenta-panel">
+         <div class="cuenta-user">
+           <span class="cuenta-avatar" aria-hidden="true">${inicial}</span>
+           <span class="cuenta-datos"><b>${escH(nombreCompleto)}</b><span class="cuenta-rol">${escH(AUTH.nombreRol(sesion))}</span></span>
+         </div>
+         <div class="cuenta-acciones">
+           <a class="btn btn-outline" href="cuenta.html">Mi cuenta</a>
+           <a class="btn btn-outline" href="alumnos.html">Lista de alumnos</a>
+           ${AUTH.puede('usuarios') ? '<a class="btn btn-primary" href="usuarios.html">Administrar usuarios</a>' : ''}
+         </div>
        </div>`
-    : `<a class="cuenta-ingresar" href="ingresar.html" aria-label="Ingresar"${page === 'ingresar' ? ' aria-current="page"' : ''}>${USER_ICON}<span>Ingresar</span></a>`;
+    : `<div class="cuenta-panel">
+         <p class="cuenta-aviso">Ingresá con tu usuario para ver todo el contenido.</p>
+         <a class="btn btn-primary" href="ingresar.html">${USER_ICON}Ingresar</a>
+       </div>`;
 
   /* ---------- HEADER ---------- */
   const header = document.getElementById('site-header');
@@ -55,14 +67,19 @@
             <span class="brand-name">Ing. Eduardo Latzina</span>
           </span>
         </a>
+        <div class="nav-overlay" data-cerrar-menu></div>
         <nav class="main-nav" id="main-nav" aria-label="Principal">
+          <div class="nav-head">
+            <span class="nav-head-titulo">Menú</span>
+            <button type="button" class="nav-cerrar" data-cerrar-menu aria-label="Cerrar menú">${ICON.close}</button>
+          </div>
           <ul>${navLinks}</ul>
           <div class="nav-extra">
             <span>${C.direccion}</span>
             <span><a href="${C.telefonos[0].link}">${C.telefonos[0].texto}</a> · <a href="mailto:${C.email}">${C.email}</a></span>
           </div>
+          ${cuenta}
         </nav>
-        ${cuenta}
         <a class="btn btn-primary btn-sm header-cta" href="inscripcion.html">Inscripción ${ARROW}</a>
         <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
           <span></span><span></span><span></span>
@@ -70,13 +87,7 @@
       </div>
     </header>`;
 
-    // Cerrar sesión y recargar para que cada página muestre la vista del lector anónimo
-    const salir = document.querySelector('[data-salir]');
-    if (salir) salir.addEventListener('click', async () => {
-      await AUTH.salir();
-      // En la página de usuarios no hay nada para ver sin sesión
-      if (page === 'usuarios') location.href = 'index.html'; else location.reload();
-    });
+    // Cerrar sesión: solo se hace desde Mi cuenta (cuenta.html)
 
     // Borde inferior del header recién cuando la página se scrollea
     const siteHeader = document.querySelector('.site-header');
@@ -86,17 +97,21 @@
 
     const btn = document.querySelector('.menu-toggle');
     const nav = document.getElementById('main-nav');
-    btn.addEventListener('click', () => {
-      const open = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!open));
-      btn.setAttribute('aria-label', open ? 'Abrir menú' : 'Cerrar menú');
-      nav.classList.toggle('open', !open);
-      document.body.classList.toggle('menu-open', !open);
-    });
-    // Cerrar el menú mobile con Escape
+    function menu(abrir) {
+      btn.setAttribute('aria-expanded', String(abrir));
+      btn.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+      nav.classList.toggle('open', abrir);
+      document.body.classList.toggle('menu-open', abrir);
+      if (abrir) nav.querySelector('.nav-cerrar').focus({ preventScroll: true });
+    }
+    btn.addEventListener('click', () => menu(!nav.classList.contains('open')));
+    document.querySelectorAll('[data-cerrar-menu]').forEach(el => el.addEventListener('click', () => { menu(false); btn.focus(); }));
+    // Cerrar el menú con Escape
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { btn.click(); btn.focus(); }
+      if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); btn.focus(); }
     });
+    // Al tocar un link a una sección de la misma página, el menú se cierra
+    nav.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
   }
 
   /* ---------- FOOTER ---------- */

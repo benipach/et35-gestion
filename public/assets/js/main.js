@@ -256,9 +256,50 @@
   const MSJ_ERROR = '<p class="empty">No se pudo cargar la información. Revisá tu conexión y recargá la página.</p>';
   let NOV = [];
   const leerNovedades = () => window.ET35_NOV.todas();
+  /* Cursos y "ver para": alumnos (su curso) y familias (cada hijo) pueden filtrar por curso */
+  const CURSOS = {};
+  const cursosListos = window.ET35_CURSOS ? window.ET35_CURSOS.leer().then(l => { l.forEach(c => { CURSOS[c.id] = c; }); return l; }).catch(() => []) : Promise.resolve([]);
+  // 'todos' | 'turno:Tarde,Noche|esp:Computación|anio:3,4|div:1ª' → { turno:[], esp:[], anio:[], div:[] }
+  const leerDest = d => {
+    if (!d || d === 'todos') return null;
+    const o = {};
+    d.split('|').forEach(p => { const i = p.indexOf(':'); o[p.slice(0, i)] = p.slice(i + 1).split(','); });
+    return o;
+  };
+  const etiquetaDestino = d => {
+    const o = leerDest(d);
+    if (!o) return '';
+    return 'Para ' + [o.turno && 'turno ' + o.turno.join(' y ').toLowerCase(), o.esp && o.esp.join(' y '), o.anio && o.anio.map(a => a + '°').join(' y ') + ' año', o.div && 'división ' + o.div.join(' y ')].filter(Boolean).join(' · ');
+  };
+  const destinoIncluye = (d, c) => { // ¿la novedad con destino d llega al curso c?
+    const o = leerDest(d);
+    if (!o) return true;
+    return (!o.turno || o.turno.includes(c.turno)) && (!o.esp || o.esp.includes(c.especialidad)) &&
+      (!o.anio || o.anio.includes(String(c.anio))) && (!o.div || o.div.includes(c.division));
+  };
+  const PARA = { nov: null, mesas: null }; // curso elegido en cada "Ver para" (null = sin filtro)
+  // // { curso:{id,anio,turno,especialidad,division} } del hijo o curso elegido, o null = sin filtro
+  const coincideNov = n => !PARA.nov || destinoIncluye(n.destino, PARA.nov);
+  let filtroMesas = null; // filtro de cursos de las mesas (se arma al cargar los cursos)
+  const coincideMesa = m => (!PARA.mesas || (m.curso === PARA.mesas.anio + '°' && m.especialidad === PARA.mesas.especialidad)) &&
+    (!filtroMesas || !filtroMesas.hayFiltro() || Object.values(CURSOS).some(c => c.anio + '°' === m.curso && c.especialidad === m.especialidad && filtroMesas.coincide(c)));
+  // Arma el selector "Ver para" si la persona es alumno o familia con cursos; llama a alCambiar al elegir
+  async function armarPara(sel, clave, alCambiar) {
+    const u = AUTH && AUTH.actual();
+    if (!sel || !u || (u.rol !== 'alumno' && u.rol !== 'familia')) return;
+    let perfil;
+    try { perfil = await AUTH.perfil(); } catch (e) { return; }
+    const opciones = u.rol === 'alumno'
+      ? (perfil.curso ? [{ etiqueta: 'Mi curso (' + perfil.curso.etiqueta + ')', curso: perfil.curso }] : [])
+      : (perfil.hijos || []).filter(h => h.curso).map(h => ({ etiqueta: h.nombre + ' ' + (h.apellido || '') + ' (' + h.curso.etiqueta + ')', curso: h.curso }));
+    if (!opciones.length) return;
+    sel.innerHTML = '<option value="">' + (u.rol === 'familia' ? 'Todos mis hijos' : 'Todo lo que me corresponde') + '</option>' + opciones.map((o, i) => `<option value="${i}">${esc(o.etiqueta)}</option>`).join('');
+    sel.hidden = false;
+    sel.addEventListener('change', () => { PARA[clave] = sel.value === '' ? null : opciones[Number(sel.value)].curso; alCambiar(); });
+  }
   const tarjetaNovedad = n => `
     <article class="card novedad">
-      <div class="novedad-meta"><span class="tag">${esc(n.categoria)}</span><time datetime="${esc(n.fecha)}">${fechaLarga(n.fecha)}</time></div>
+      <div class="novedad-meta"><span class="tag">${esc(n.categoria)}</span>${etiquetaDestino(n.destino) ? `<span class="tag tag-destino">${esc(etiquetaDestino(n.destino))}</span>` : ''}<time datetime="${esc(n.fecha)}">${fechaLarga(n.fecha)}</time></div>
       <h3>${esc(n.titulo)}</h3>
       <p>${esc(n.texto)}</p>
       ${n.link ? `<a class="link-arrow" href="${esc(n.link)}"${/^https?:/.test(n.link) ? ' target="_blank" rel="noopener"' : ''}>Más información</a>` : ''}
@@ -278,6 +319,8 @@
       </a>
     </li>`;
   };
+  // Sin sesión el servidor entrega solo las novedades públicas; el resto pide iniciar sesión
+  const AVISO_SESION = '<a href="ingresar.html">Ingresá con tu cuenta</a> para ver el resto de las novedades de la escuela.';
   const recientes = $('#novedades-recientes');
   if (recientes) {
     leerNovedades().then(lista => {
@@ -398,6 +441,7 @@
           // Si el dato no está entre las opciones del <select>, se agrega para no perderlo
           if (el.tagName === 'SELECT' && v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
           el.value = v;
+          el.dispatchEvent(new Event('valor-cargado'));
         });
         enviar.textContent = 'Guardar cambios';
         titulo.textContent = caja.dataset.tituloEditar;
@@ -431,17 +475,43 @@
     };
     const render = () => {
       const q = norm(input.value.trim());
-      const res = NOV.filter(n => (!sel.value || n.categoria === sel.value) &&
+      const res = NOV.filter(n => coincideNov(n) && (!sel.value || n.categoria === sel.value) &&
         (!q || norm(n.titulo + ' ' + n.texto).includes(q)));
       out.innerHTML = res.length ? res.map(tarjetaNovedad).join('')
         : '<p class="empty">No hay novedades que coincidan con la búsqueda.</p>';
     };
     input.addEventListener('input', render);
     sel.addEventListener('change', render);
+    const conSesion = !!(AUTH && AUTH.actual());
     out.innerHTML = '<p class="empty">Cargando novedades…</p>';
+    if (!conSesion) novPage.insertAdjacentHTML('beforeend', '<p class="aviso-sesion">' + AVISO_SESION + '</p>');
     const cargar = () => leerNovedades().then(l => { NOV = l; categorias(); render(); })
       .catch(() => { out.innerHTML = MSJ_ERROR; });
     cargar();
+    armarPara($('#f-para'), 'nov', render);
+    cursosListos.then(l => {
+      render();
+      const d = $('#nov-destino');
+      if (!d || !window.ET35_FILTRO_CURSOS) return;
+      const resumen = $('#nov-d-resumen');
+      const sync = f => { // arma el valor "destino" a partir de las casillas
+        const v = f.valor(), cs = f.cursos();
+        const partes = [v.turnos.length && 'turno:' + v.turnos.join(','), v.especialidades.length && 'esp:' + v.especialidades.join(','),
+          v.anios.length && 'anio:' + v.anios.join(','), v.divisiones.length && 'div:' + v.divisiones.join(',')].filter(Boolean);
+        d.value = partes.length ? partes.join('|') : 'todos';
+        resumen.textContent = !partes.length ? 'Sin filtros: la novedad es para todos.'
+          : cs.length ? 'Les llega a ' + cs.length + (cs.length === 1 ? ' curso: ' : ' cursos: ') + cs.slice(0, 6).map(x => x.anio + '° ' + x.division + ' ' + x.especialidad.replace('Ciclo Básico', 'CB').replace('Computación', 'Comp.').replace('Automotores', 'Auto')).join(', ') + (cs.length > 6 ? '…' : '')
+          : 'Ningún curso cumple esa combinación.';
+      };
+      const filtro = window.ET35_FILTRO_CURSOS.crear($('#nov-d-filtro'), l, sync);
+      const desdeValor = () => { // al editar o limpiar: las casillas siguen al valor guardado
+        const o = leerDest(d.value);
+        filtro.poner(!o ? null : { turnos: o.turno, especialidades: o.esp, anios: o.anio, divisiones: o.div });
+        sync(filtro);
+      };
+      d.addEventListener('valor-cargado', desdeValor);
+      d.form.addEventListener('reset', () => setTimeout(desdeValor, 0));
+    });
 
     panelAdmin({
       caja: $('[data-admin="novedades"]'),
@@ -511,7 +581,7 @@
         return;
       }
       const q = input.value.trim();
-      const res = M.filter(m => !q || norm(`${m.materia} ${m.curso} ${m.especialidad} ${m.turno}`).includes(norm(q)));
+      const res = M.filter(m => coincideMesa(m) && (!q || norm(`${m.materia} ${m.curso} ${m.especialidad} ${m.turno}`).includes(norm(q))));
       out.innerHTML = res.length ? `
         <div class="table-wrap"><table class="tabla-plan">
           <thead><tr><th scope="col">Materia</th><th scope="col">Curso</th><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Aula</th>${puedeMesas ? '<th scope="col">Acciones</th>' : ''}</tr></thead>
@@ -525,6 +595,11 @@
     const cargar = () => window.ET35_MESAS_LISTA.todas().then(l => { M = l; render(); })
       .catch(() => { input.disabled = true; out.innerHTML = MSJ_ERROR; });
     cargar();
+    armarPara($('#f-para-mesas'), 'mesas', render);
+    cursosListos.then(l => {
+      if (!$('#mesa-f-filtro') || !window.ET35_FILTRO_CURSOS) return;
+      filtroMesas = window.ET35_FILTRO_CURSOS.crear($('#mesa-f-filtro'), l, render);
+    });
 
     panelAdmin({
       caja: $('[data-admin="mesas"]'),

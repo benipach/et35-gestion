@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mi cuenta | E.T. N° 35 “Ing. Eduardo Latzina”</title>
+  <meta name="theme-color" content="#c50000">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/cliente-api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/cuenta.js" defer></script>
+</head>
+<body data-page="cuenta">
+  <div id="site-header"></div>
+
+  <main id="contenido">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="index.html">Inicio</a> / Mi cuenta</nav>
+        <h1>Mi cuenta</h1>
+        <p>Tus datos y lo que podés hacer en el sitio.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="card login" id="cta-sin-sesion" hidden>
+          <h2>No ingresaste</h2>
+          <p>Para ver tu cuenta tenés que iniciar sesión.</p>
+          <a class="btn btn-primary" href="ingresar.html">Ingresar</a>
+        </div>
+
+        <div class="ficha" id="cta-ficha" hidden>
+          <div class="card ficha-tarjeta" id="cta-datos" aria-live="polite"></div>
+          <div class="card" id="cta-familias" hidden>
+            <h2>Familias que pidieron vincularse con vos</h2>
+            <p class="login-ayuda">Lo aprueba o rechaza la escuela. Si pasan 48 horas sin aprobarse, la solicitud se borra sola. Si no reconocés a alguien, avisale a la escuela.</p>
+            <div id="cta-familias-lista" aria-live="polite"></div>
+          </div>
+          <div class="card" id="cta-hijos" hidden>
+            <h2>Mis hijos</h2>
+            <p class="login-aviso" id="cta-vence" hidden></p>
+            <div id="cta-hijos-lista" aria-live="polite"></div>
+            <form id="cta-pedir" novalidate>
+              <label class="form-campo">
+                <span>Pedir vínculo con un alumno (su nombre de usuario)</span>
+                <input class="input" name="alumno" maxlength="40" autocapitalize="none" autocomplete="off" placeholder="Ej.: juan.perez">
+              </label>
+              <p class="form-error" id="cta-pedir-error" role="alert" hidden></p>
+              <button class="btn btn-primary" type="submit">Enviar solicitud</button>
+              <p class="login-ayuda">La escuela tiene que aprobarla. Si pasan 48 horas sin aprobarse, se borra.</p>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Qué podés hacer</h2>
+            <ul class="ficha-permisos" id="cta-permisos"></ul>
+          </div>
+          <div class="card">
+            <h2>Sesión</h2>
+            <p>Cerrá la sesión cuando termines, sobre todo si usás una computadora compartida.</p>
+            <button type="button" class="btn btn-outline" id="cta-salir">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

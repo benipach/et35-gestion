@@ -31,7 +31,7 @@ et35-gestion/
 │  ├─ assets/js/main.js          Comportamiento de las páginas y paneles
 │  ├─ assets/js/ingresar.js      Pantalla de inicio de sesión
 │  ├─ assets/js/usuarios.js      Panel de gestión de usuarios
-│  └─ usuarios.html              Panel de usuarios (solo Dirección)
+│  └─ usuarios.html              Panel de usuarios (solo Rectoría)
 ├─ api/
 │  ├─ index.js             Arranque del servidor
 │  ├─ app.js               Configura Express y monta las rutas
@@ -45,6 +45,8 @@ et35-gestion/
 ├─ db/
 │  ├─ schema.sql           Crea las tablas
 │  ├─ migrar-permisos.js   Agrega la tabla de permisos a una base ya creada
+│  ├─ migrar-datos-usuario.js    Agrega apellido, email y curso a los usuarios
+│  ├─ migrar-rol-personalizado.js  Agrega el rol personalizado
 │  ├─ seed.js              Crea usuarios de prueba
 │  └─ seed-contenido.js    Carga las novedades y documentos iniciales
 ├─ tests/api.test.js       Pruebas automáticas
@@ -98,8 +100,8 @@ Cinco tablas (ver `db/schema.sql`):
 
 | Tabla | Contenido |
 |---|---|
-| `usuarios` | usuario (único, en minúsculas), nombre, `clave_hash` (bcrypt), rol, activo |
-| `permisos_rol` | rol y permiso: cada fila es un check de la matriz de permisos (ver sección 7) |
+| `usuarios` | usuario (único, en minúsculas), nombre, apellido, email, curso (opcional), `clave_hash` (bcrypt), rol, nombre y permisos propios si el rol es personalizado, activo |
+| `permisos_rol` | rol y permiso: cada fila es un check de la matriz fija de permisos (ver sección 7) |
 | `novedades` | fecha, categoría, título (120), texto (1500), link opcional |
 | `mesas` | materia, curso, especialidad, turno, fecha, hora, aula |
 | `documentos` | título, tipo, fecha, url, descripción |
@@ -112,17 +114,44 @@ Decisiones de diseño:
 
 ## 7. Roles y permisos
 
-| Permiso | Dirección | Preceptoría | Lector / sin sesión |
-|---|---|---|---|
-| Ver novedades, mesas y documentos | ✅ | ✅ | ✅ |
-| Publicar, editar y borrar novedades | ✅ | ⬛ | ⬛ |
-| Publicar, editar y borrar mesas de examen | ✅ | ✅ | ⬛ |
-| Publicar, editar y borrar documentos | ✅ | ⬛ | ⬛ |
-| Crear, editar y desactivar usuarios | ✅ | ⬛ | ⬛ |
+| Permiso | Rectoría / Regencia | Secretaría / Preceptoría | Docencia | Alumnos / Familia |
+|---|---|---|---|---|
+| Ver novedades generales, mesas y documentos | ✅ | ✅ | ✅ | ✅ |
+| Publicar, editar y borrar mesas de examen | ✅ | ✅ | ✅ | ⬛ |
+| Publicar, editar y borrar novedades | ✅ | ✅ | ⬛ | ⬛ |
+| Publicar, editar y borrar documentos | ✅ | ⬛ | ⬛ | ⬛ |
+| Crear, editar y desactivar usuarios | ✅ | ⬛ | ⬛ | ⬛ |
 
-Esta es la matriz **inicial**. Dirección la puede cambiar desde `usuarios.html` (sección *Permisos por rol*): tilda o destilda cada permiso para cada rol y los cambios valen al instante para todos los usuarios de ese rol. Se guarda en la tabla `permisos_rol`. Un único límite: Dirección no puede quitarse a sí misma el permiso de gestionar usuarios, para no quedar sin acceso al panel.
+En la tabla se agrupan los roles que tienen los mismos permisos (Rectoría y Regencia; Alumnos y Familia), pero en el sistema son roles separados. Esta matriz es **fija**: se carga al crear la base (tabla `permisos_rol`) y en el panel `usuarios.html` se muestra solo como referencia. Para dar permisos distintos a una persona se usa el rol **Personalizado**:
+
+- Al crear o editar un usuario, el formulario muestra los 4 permisos con un check. Al elegir un rol se tildan solos los que le corresponden.
+- Si se cambia algún check y la combinación no coincide con ningún rol, el rol pasa a **Personalizado** y se le puede poner el nombre que se quiera (por ejemplo "Secretaría"). Si la combinación vuelve a coincidir con un rol, vuelve a ese rol.
+- Un usuario personalizado guarda sus propios permisos (columnas `permisos_propios` y `rol_nombre`). Los usuarios con un rol estándar siguen la matriz.
+- Nadie puede quitarse a sí mismo el permiso de gestionar usuarios, para no quedar sin acceso al panel.
 
 Los permisos se validan **en el servidor** (`api/middleware/auth.js`, función `requierePermiso`), que los lee de la base en cada pedido. Lo que la página oculta o muestra es solo comodidad visual: aunque alguien modifique la página, el servidor responde `403`.
+
+### Alumnos, familias, cursos y novedades dirigidas
+
+- **Roles de solo lectura:** `alumno` y `familia` no tienen permisos de gestión, y `docente` solo puede gestionar mesas de examen. Se unificó el viejo rol Lector con Docencia porque hacían exactamente lo mismo; los tres que quedan se diferencian por lo que ven (Docencia: novedades generales, y publica mesas; Alumnos: además las de su año y curso; Familia: además las de los cursos de sus hijos).
+- **Cursos fijos:** tabla `cursos` con los 60 cursos reales (año, división, especialidad y **turno**; un curso se identifica por año + división + especialidad, porque un "3° 1ª" puede ser de Computación y otro de Automotores). La numeración de divisiones de Computación y Automotores está marcada `a_confirmar`. Se elige de una lista (`GET /api/cursos`, pública), no se escribe. Solo los **alumnos** tienen curso (`usuarios.curso_id`); el servidor lo rechaza para los demás roles. La lista cargada es de **ejemplo** (A y B por año) y hay que reemplazarla por la real de la escuela.
+- **Familias:** una cuenta de familia se vincula a uno o más alumnos (tabla `familia_alumnos`). Solo el rol `familia` acepta `hijos`. Si se elimina al alumno, el vínculo se borra solo.
+- **Novedades con destinatario:** al publicar se elige "Para quién" con cuatro listas de casillas (turno, especialidad, año y división) donde se marcan una o varias opciones: dentro de cada lista se suman y entre listas se combinan (columnas `destino_turnos`, `destino_especialidades`, `destino_anios`, `destino_divisiones`; sin marcar = para todos). Por ejemplo turno Tarde y Noche + Computación llega a esos cursos. El servidor rechaza combinaciones que no existen (por ejemplo Noche + Automotores). Las mesas de examen se pueden filtrar con el mismo filtro de cursos. **Privacidad "solo quien corresponde":** **sin sesión solo se leen las novedades marcadas como públicas**; a quien tiene el permiso `novedades` todas; y a alumnos y familias las generales más las de su año o su curso (en familia, las de todos sus hijos). Docencia y las familias sin hijos ven solo las generales. El filtro se aplica en el servidor (`api/routes/contenido.js` y `api/alcance.js`), no en la página.
+- **Mesas de examen:** siguen siendo públicas. Alumnos y familias tienen un selector "Ver para" que filtra por el curso del alumno (por ejemplo, de cada hijo).
+- **Mi cuenta** muestra el curso del alumno o los alumnos a cargo de la familia.
+- **Base de datos:** el script `db/migrar-cursos-familias.js` (idempotente) crea todo lo anterior en una base ya existente; `db/schema.sql` ya lo trae para instalaciones nuevas.
+- **Panel de usuarios:** cada fila tiene un solo botón **Editar**, que abre una ventana con todos los datos y, dentro, Activar/Desactivar y Eliminar cuenta.
+
+### Registro de familias y solicitudes de vínculo
+
+- **Estudiantes:** no crean su cuenta; la crea la escuela con el alta de la inscripción. En "Ingresar", el botón **Soy estudiante** lo explica y manda a Novedades.
+- **Familias:** el botón **Soy familiar** permite crear la propia cuenta (`POST /api/auth/registro-familia`, siempre con rol `familia`, sin permisos). Después, en **Mi cuenta**, la familia pide el vínculo con cada hijo escribiendo el **nombre de usuario del alumno** (`POST /api/solicitudes`).
+- **Aprobación:** la solicitud queda *pendiente* hasta que alguien con el permiso `usuarios` (Rectoría) la aprueba o rechaza desde el panel de usuarios. Mientras está pendiente la familia no ve nada dirigido al curso del alumno.
+- **Lo que ve el alumno:** en Mi cuenta, qué familias pidieron vincularse con él y en qué estado (`GET /api/solicitudes/para-mi`). Es solo informativo: no muestra email ni usuario de la familia y no puede aprobar ni rechazar.
+- **Buscar y filtrar usuarios:** en `usuarios.html` hay un buscador por nombre o apellido (busca entre todos los roles) y los mismos filtros de curso que en la lista de alumnos (turno → especialidad → año → división, en cascada). Al elegir un filtro de curso se muestran solo alumnos de ese curso.
+- **Vencimiento a las 48 horas:** una solicitud que no se aprobó se borra; y una cuenta de familia creada por la propia familia (`usuarios.registro_propio`) que no tiene ningún hijo aprobado a las 48 horas de crearse se elimina. Las cuentas de familia que crea la escuela no vencen. Como el hosting gratuito no tiene tareas programadas, la limpieza (`api/vencimientos.js`) corre al iniciar sesión, al registrarse, al mirar solicitudes y cada 15 minutos mientras el servidor esté activo.
+- **Novedades públicas:** una novedad puede marcarse como *visible sin iniciar sesión* (`novedades.publica`, solo si es para todos). Es lo único que se lee sin cuenta; por defecto hay un aviso sobre cómo recibir el usuario y la contraseña, que la escuela puede editar.
+- **Base de datos:** `db/migrar-solicitudes-familia.js` (idempotente) agrega `familia_alumnos.estado` y `solicitada_en`, `usuarios.registro_propio` y `novedades.publica`, y carga el aviso.
 
 ## 8. API
 
@@ -133,19 +162,24 @@ Las rutas protegidas piden el encabezado `Authorization: Bearer <token>`.
 |---|---|---|---|
 | POST | `/api/auth/login` | todos | Recibe `usuario` y `clave`; devuelve `token` y datos del usuario |
 | POST | `/api/auth/logout` | con sesión | Cierra la sesión |
-| GET | `/api/auth/yo` | con sesión | Devuelve usuario, nombre, rol y permisos |
-| GET | `/api/novedades` | todos | Lista, de la más nueva a la más vieja |
+| GET | `/api/auth/yo` | con sesión | Devuelve los datos de la persona, el rol y los permisos (alimenta la página Mi cuenta) |
+| GET | `/api/novedades` | todos (sin sesión, solo las públicas) | Lista, de la más nueva a la más vieja |
 | POST / PUT `/:id` / DELETE `/:id` | `/api/novedades` | permiso `novedades` | Crear / editar / borrar |
 | GET | `/api/mesas` | todos | Lista, por fecha y hora |
 | POST / PUT `/:id` / DELETE `/:id` | `/api/mesas` | permiso `mesas` | Crear / editar / borrar |
 | GET | `/api/documentos` | todos | Lista |
 | POST / PUT `/:id` / DELETE `/:id` | `/api/documentos` | permiso `documentos` | Crear / editar / borrar |
-| GET | `/api/usuarios` | Dirección | Lista (nunca incluye la clave) |
-| POST | `/api/usuarios` | Dirección | Crea usuario (`usuario`, `nombre`, `rol`, `clave`) |
-| PUT | `/api/usuarios/:id` | Dirección | Edita nombre y rol; cambia la clave si se envía |
-| PATCH | `/api/usuarios/:id/activo` | Dirección | Activa o desactiva (`{ "activo": true/false }`) |
-| GET | `/api/permisos` | permiso `usuarios` | Matriz de permisos por rol |
-| PUT | `/api/permisos` | permiso `usuarios` | Guarda la matriz (`{ "matriz": { "direccion": [...], "preceptoria": [...], "lector": [...] } }`) |
+| GET | `/api/usuarios` | Rectoría | Lista (nunca incluye la clave) |
+| POST | `/api/usuarios` | Rectoría | Crea usuario (`usuario`, `nombre`, `apellido`, `email`, `curso_id` solo para alumnos, `hijos` solo para familias, `rol`, `clave`; si el rol es `personalizado`, también `rol_nombre` y `permisos`) |
+| PUT | `/api/usuarios/:id` | Rectoría | Edita los datos de la persona y el rol; cambia la clave si se envía |
+| PATCH | `/api/usuarios/:id/activo` | Rectoría | Activa o desactiva (`{ "activo": true/false }`) |
+| DELETE | `/api/usuarios/:id` | Rectoría | Elimina la cuenta para siempre (no se puede eliminar a uno mismo; lo que publicó queda en el sitio) |
+| POST | `/api/auth/registro-familia` | todos | Crea una cuenta de familia (nombre, apellido, email, usuario, clave); devuelve token |
+| GET / POST / DELETE | `/api/solicitudes/mias` y `/api/solicitudes` | familia | Ver, pedir (`{ alumno }`) y cancelar solicitudes de vínculo |
+| GET / POST `/:familiaId/:alumnoId/aprobar` / DELETE | `/api/solicitudes` | permiso `usuarios` | Ver pendientes, aprobar y rechazar |
+| GET | `/api/cursos` | pública | Lista fija de cursos (año, división, especialidad, etiqueta) |
+| GET | `/api/alumnos` | cualquier usuario con sesión | Listado de alumnos activos (solo nombre, apellido, curso y turno); la página filtra por turno, especialidad, año y división; sin sesión devuelve 401 |
+| GET | `/api/permisos` | permiso `usuarios` | Matriz fija de permisos por rol (solo lectura) |
 
 Códigos de respuesta: `200` y `201` correcto · `400` datos inválidos · `401` sin sesión o sesión vencida · `403` sin permiso · `404` no existe · `409` usuario repetido · `500` error interno.
 
@@ -164,7 +198,7 @@ Códigos de respuesta: `200` y `201` correcto · `400` datos inválidos · `401`
 - **Login**: ante usuario inexistente o clave incorrecta se responde lo mismo y se tarda lo mismo, para no revelar qué usuarios existen.
 - **SQL**: todas las consultas usan parámetros (`$1`, `$2`…), por lo que no hay inyección SQL.
 - **XSS**: los textos se guardan tal cual y se escapan al dibujarlos en la página. Los links se validan.
-- **Dirección** no puede desactivarse ni quitarse el rol a sí misma.
+- **Rectoría** no puede desactivarse ni quitarse el rol a sí misma.
 - **Secretos**: `.env` está en `.gitignore`. Solo se sube `.env.example`.
 
 Limitaciones conocidas (para una próxima etapa):
@@ -178,7 +212,7 @@ Limitaciones conocidas (para una próxima etapa):
 npm test
 ```
 
-Son 79 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos o vencidos, la matriz completa de permisos, validación de datos, CRUD y gestión de usuarios. Usan la base definida en `.env`: crean usuarios con prefijo `zz_test_` y contenido titulado `ZZ_TEST`, y lo borran al terminar.
+Son 134 pruebas (`tests/api.test.js`) que cubren inicio de sesión, tokens falsos o vencidos, la matriz completa de permisos, validación de datos, CRUD y gestión de usuarios, cursos, familias, solicitudes con vencimiento y novedades dirigidas o públicas. Usan la base definida en `.env`: crean usuarios con prefijo `zz_test_` y contenido titulado `ZZ_TEST`, y lo borran al terminar.
 
 ## 11. Publicación (Render + Neon)
 
@@ -200,7 +234,7 @@ Notas:
 
 | Tarea | Cómo |
 |---|---|
-| Crear, editar o desactivar usuarios | Panel `usuarios.html` (solo Dirección) |
+| Crear, editar, desactivar o eliminar usuarios | Panel `usuarios.html` (solo Rectoría). Desactivar quita el acceso y se puede revertir; eliminar borra la cuenta para siempre |
 | Cambiar la clave de alguien | Panel de usuarios → Editar → escribir la clave nueva |
 | Agregar una categoría, un tipo o un turno | Cambiar el `CHECK` en `db/schema.sql` y en la base, la lista de `api/routes/contenido.js` y el `<select>` en `public/novedades.html` |
 | Cambiar textos del colegio (teléfonos, mail, horarios) | `public/assets/js/config.js` |

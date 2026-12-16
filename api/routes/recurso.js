@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db/pool');
-const { requierePermiso } = require('../middleware/auth');
+const { requierePermiso, requiereSesion, sesionOpcional } = require('../middleware/auth');
 
 // Valida un valor según su definición. Devuelve { valor } o { error }.
 function validarCampo(nombre, def, bruto) {
@@ -58,47 +58,74 @@ function idValido(req, res) {
   return id;
 }
 
-// Crea el CRUD completo de un recurso. La lectura es pública;
+// Errores de la base que son culpa de los datos enviados, no del servidor
+function errorDeDatos(err, res) {
+  if (err.code === '23503') { res.status(400).json({ error: 'El curso elegido no existe' }); return true; }
+  if (err.code === '23514') { res.status(400).json({ error: 'El destinatario no es válido' }); return true; }
+  return false;
+}
+
+// Crea el CRUD completo de un recurso. La lectura es pública (con sesión opcional),
+// salvo que soloConSesion sea true (entonces hace falta haber iniciado sesión);
 // escribir exige el permiso `permiso` (tabla permisos_rol).
-function crearRecurso({ tabla, campos, permiso, orden }) {
+// `extras` (opcional) agrega columnas que no salen de `campos`:
+//   columnas: nombres de columnas extra
+//   leer(body): { valores } o { error } con los valores de esas columnas
+//   decorar(fila): agrega datos calculados a cada fila que se devuelve
+//   filtro(req): { where, params } para limitar lo que ve cada usuario al leer
+function crearRecurso({ tabla, campos, permiso, orden, soloConSesion = false, extras = {} }) {
   const router = express.Router();
   const nombres = Object.keys(campos);
-  const columnas = ['id', ...nombres, 'creado_por', 'creado_en'].join(', ');
+  const cols = [...nombres, ...(extras.columnas || [])];
+  const columnas = ['id', ...cols, 'creado_por', 'creado_en'].join(', ');
+  const salida = fila => (extras.decorar ? extras.decorar(fila) : fila);
 
-  router.get('/', async (req, res, next) => {
+  // Valida el cuerpo y devuelve { cols, valores } o { error }
+  async function leerCuerpo(body) {
+    const v = validarCuerpo(campos, body);
+    if (v.error) return { error: v.error };
+    if (!extras.leer) return { valores: v.valores };
+    const e = await extras.leer(body);
+    if (e.error) return { error: e.error };
+    return { valores: [...v.valores, ...e.valores] };
+  }
+
+  router.get('/', soloConSesion ? requiereSesion : sesionOpcional, async (req, res, next) => {
     try {
-      const { rows } = await pool.query(`SELECT ${columnas} FROM ${tabla} ORDER BY ${orden}`);
-      res.json(rows);
+      const f = extras.filtro ? await extras.filtro(req) : { where: '', params: [] };
+      const { rows } = await pool.query(
+        `SELECT ${columnas} FROM ${tabla} ${f.where ? 'WHERE ' + f.where : ''} ORDER BY ${orden}`, f.params);
+      res.json(rows.map(salida));
     } catch (err) { next(err); }
   });
 
   router.post('/', requierePermiso(permiso), async (req, res, next) => {
     try {
-      const { valores, error } = validarCuerpo(campos, req.body);
+      const { valores, error } = await leerCuerpo(req.body);
       if (error) return res.status(400).json({ error });
       const marcas = valores.map((_, i) => `$${i + 1}`).join(', ');
       const { rows } = await pool.query(
-        `INSERT INTO ${tabla} (${nombres.join(', ')}, creado_por)
+        `INSERT INTO ${tabla} (${cols.join(', ')}, creado_por)
          VALUES (${marcas}, $${valores.length + 1}) RETURNING ${columnas}`,
         [...valores, req.usuario.id]
       );
-      res.status(201).json(rows[0]);
-    } catch (err) { next(err); }
+      res.status(201).json(salida(rows[0]));
+    } catch (err) { if (!errorDeDatos(err, res)) next(err); }
   });
 
   router.put('/:id', requierePermiso(permiso), async (req, res, next) => {
     try {
       const id = idValido(req, res); if (!id) return;
-      const { valores, error } = validarCuerpo(campos, req.body);
+      const { valores, error } = await leerCuerpo(req.body);
       if (error) return res.status(400).json({ error });
-      const sets = nombres.map((n, i) => `${n} = $${i + 1}`).join(', ');
+      const sets = cols.map((n, i) => `${n} = $${i + 1}`).join(', ');
       const { rows } = await pool.query(
         `UPDATE ${tabla} SET ${sets} WHERE id = $${valores.length + 1} RETURNING ${columnas}`,
         [...valores, id]
       );
       if (!rows[0]) return res.status(404).json({ error: 'No existe' });
-      res.json(rows[0]);
-    } catch (err) { next(err); }
+      res.json(salida(rows[0]));
+    } catch (err) { if (!errorDeDatos(err, res)) next(err); }
   });
 
   router.delete('/:id', requierePermiso(permiso), async (req, res, next) => {
