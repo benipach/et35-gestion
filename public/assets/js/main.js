@@ -277,6 +277,16 @@
     return (!o.turno || o.turno.includes(c.turno)) && (!o.esp || o.esp.includes(c.especialidad)) &&
       (!o.anio || o.anio.includes(String(c.anio))) && (!o.div || o.div.includes(c.division));
   };
+  // Hijos de la familia con sesión (se cargan en armarPara). Sirven para decir en cada novedad
+  // para qué hijo es, con nombre y apellido, en vez de nombrar el curso o la especialidad.
+  let HIJOS = [];
+  const etiquetaPara = d => {
+    const u = AUTH && AUTH.actual();
+    if (!u || u.rol !== "familia" || !HIJOS.length) return etiquetaDestino(d);
+    if (!leerDest(d)) return "";
+    const nombres = HIJOS.filter(h => destinoIncluye(d, h.curso)).map(h => (h.nombre + " " + (h.apellido || "")).trim());
+    return nombres.length ? "Para: " + nombres.join(" y ") : etiquetaDestino(d);
+  };
   const PARA = { nov: null, mesas: null }; // curso elegido en cada "Ver para" (null = sin filtro)
   // // { curso:{id,anio,turno,especialidad,division} } del hijo o curso elegido, o null = sin filtro
   const coincideNov = n => !PARA.nov || destinoIncluye(n.destino, PARA.nov);
@@ -292,6 +302,11 @@
     const opciones = u.rol === 'alumno'
       ? (perfil.curso ? [{ etiqueta: 'Mi curso (' + perfil.curso.etiqueta + ')', curso: perfil.curso }] : [])
       : (perfil.hijos || []).filter(h => h.curso).map(h => ({ etiqueta: h.nombre + ' ' + (h.apellido || '') + ' (' + h.curso.etiqueta + ')', curso: h.curso }));
+    if (u.rol === "familia") {
+      const antes = HIJOS.length;
+      HIJOS = (perfil.hijos || []).filter(h => h.curso);
+      if (HIJOS.length !== antes && clave === "nov") alCambiar(); // redibuja las novedades con el nombre del hijo
+    }
     if (!opciones.length) return;
     sel.innerHTML = '<option value="">' + (u.rol === 'familia' ? 'Todos mis hijos' : 'Todo lo que me corresponde') + '</option>' + opciones.map((o, i) => `<option value="${i}">${esc(o.etiqueta)}</option>`).join('');
     sel.hidden = false;
@@ -299,7 +314,7 @@
   }
   const tarjetaNovedad = n => `
     <article class="card novedad">
-      <div class="novedad-meta"><span class="tag">${esc(n.categoria)}</span>${etiquetaDestino(n.destino) ? `<span class="tag tag-destino">${esc(etiquetaDestino(n.destino))}</span>` : ''}<time datetime="${esc(n.fecha)}">${fechaLarga(n.fecha)}</time></div>
+      <div class="novedad-meta"><span class="tag">${esc(n.categoria)}</span>${etiquetaPara(n.destino) ? `<span class="tag tag-destino">${esc(etiquetaPara(n.destino))}</span>` : ''}<time datetime="${esc(n.fecha)}">${fechaLarga(n.fecha)}</time></div>
       <h3>${esc(n.titulo)}</h3>
       <p>${esc(n.texto)}</p>
       ${n.link ? `<a class="link-arrow" href="${esc(n.link)}"${/^https?:/.test(n.link) ? ' target="_blank" rel="noopener"' : ''}>Más información</a>` : ''}
